@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>HTML-Designer (Interaktiver Live-Editor)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--paper:#f4f2fb;--ink:#241a4d;--mute:#6d6595;--line:#d9d3ee;--card:#fff;--ok:#ff9f45;--okink:#4a2200;--sig:#d9480f;--err:#c2255c;}
+@media (prefers-color-scheme:dark){:root{--paper:#16112e;--ink:#ece8fb;--mute:#a59ec9;--line:#33295e;--card:#1f1840;--okink:#4a2200;--sig:#ffa94d;--err:#ff6b9a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 "Bricolage Grotesque",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+.wrap{display:grid;grid-template-columns:270px 1fr;gap:24px;max-width:1360px;margin:0 auto;padding:24px 18px}
+nav{position:sticky;top:20px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;max-height:calc(100vh - 40px);overflow-y:auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+#lamp{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);transition:background .12s,box-shadow .12s;display:flex;align-items:center;justify-content:center;font:600 .75rem "JetBrains Mono",monospace}
+#lamp.on{background:var(--ok);border-color:var(--ok);color:var(--okink);box-shadow:0 0 18px var(--ok)}
+nav h1{font-size:1.45rem;line-height:1.15;margin:0}
+nav p{margin:0 0 10px;color:var(--mute);font-size:.88rem}
+h4.grp{margin:12px 0 6px;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.palette{display:flex;flex-direction:column;gap:5px}
+.pal-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font:inherit;font-size:.89rem;background:var(--paper);border:2px solid var(--ink);border-radius:5px;padding:6px 9px;color:var(--ink);cursor:grab}
+.pal-item:hover{box-shadow:3px 3px 0 var(--ink)}
+.pal-item:active{cursor:grabbing}
+.pal-item.inter{border-left:5px solid var(--ok)}
+.pal-item code{font:600 .76rem "JetBrains Mono",monospace;color:var(--sig)}
+.set{display:block;font-size:.84rem;color:var(--mute);margin-top:8px}
+.set input,.set select{width:100%;margin:4px 0 0;font:inherit;font-size:.88rem;padding:5px 8px;border:2px solid var(--ink);border-radius:5px;background:var(--paper);color:var(--ink)}
+.set-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.set-row label{font-size:.8rem;color:var(--mute);display:block}
+.set-row input[type=color]{width:100%;height:32px;padding:2px;border:2px solid var(--ink);border-radius:5px;background:var(--paper);cursor:pointer;margin-top:3px}
+
+main{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 24px;min-width:0}
+.head-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+h2{font-size:1.75rem;line-height:1.15;margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;font-size:.92rem;border:2px solid var(--ink);background:none;color:var(--ink);padding:6px 14px;border-radius:5px;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--paper)}
+.btn{font:inherit;font-weight:700;font-size:.92rem;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:7px 14px;border-radius:5px;cursor:pointer}
+.btn.alt{background:none;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:hover:not(:disabled){opacity:.9}
+.row{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap;align-items:center}
+.hint{color:var(--mute);font-size:.9rem;margin:0 0 10px}
+
+/* Split-Arbeitsbereich */
+.workspace{display:grid;grid-template-columns:1fr 295px;gap:18px;align-items:start}
+
+/* Live-Stage mit Flex-Zeilen für nebeneinanderliegende Elemente */
+.stage-shell{border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
+.browser-bar{background:var(--paper);border-bottom:1px solid var(--line);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--mute)}
+.dots{display:flex;gap:5px}
+.dots i{display:block;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.stage{min-height:540px;padding:28px 24px;transition:background .15s,color .15s;position:relative;display:flex;flex-wrap:wrap;gap:16px 2%;align-items:flex-start;align-content:flex-start}
+.stage.drag-over{outline:3px dashed var(--sig);outline-offset:-6px}
+.empty-msg{width:100%;text-align:center;color:#6d6595;padding:90px 20px;font-size:1rem;border:2px dashed #d9d3ee;border-radius:6px;pointer-events:none}
+
+/* Live-Elemente */
+.live-item{position:relative;border:2px solid transparent;border-radius:4px;transition:border-color .12s,box-shadow .12s;min-width:0}
+.live-item:hover{border-color:rgba(217,72,15,.45)}
+.live-item.selected{border-color:var(--sig);box-shadow:0 0 0 3px rgba(255,159,69,.3)}
+.live-item.dragging{opacity:.4}
+.live-item.drop-above{border-top:4px solid var(--ok)}
+.live-item.drop-below{border-bottom:4px solid var(--ok)}
+.live-item.drop-left{border-left:5px solid var(--ok)}
+.live-item.drop-right{border-right:5px solid var(--ok)}
+
+.item-bar{display:none;position:absolute;top:-30px;right:0;background:var(--ink);color:var(--paper);border-radius:4px;padding:2px 6px;gap:4px;align-items:center;z-index:10;font:600 .78rem "JetBrains Mono",monospace;box-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap}
+.live-item.selected>.item-bar,.live-item:hover>.item-bar{display:flex}
+.item-bar .grip{cursor:grab;padding:2px 5px;color:var(--ok);user-select:none}
+.item-bar button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 5px;border-radius:3px}
+.item-bar button:hover{background:rgba(255,255,255,.18)}
+.item-bar button.del:hover{background:var(--err)}
+
+.editable-target{outline:none;cursor:text}
+.editable-target:focus{background:rgba(255,159,69,.14);border-radius:3px}
+
+/* Interaktive Vorschau-Styles */
+.pv-quiz-opt{display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,.75);color:inherit;font:inherit;font-weight:600;cursor:pointer;transition:transform .08s}
+.pv-quiz-opt:hover{transform:translateX(3px)}
+.pv-quiz-opt.ok{background:#ff9f45;color:#4a2200;border-color:#4a2200}
+.pv-quiz-opt.no{background:#ffd6e5;color:#8a113b;border-color:#c2255c}
+.pv-cnt-btn{padding:6px 14px;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,.8);color:inherit;font:700 1.05rem "JetBrains Mono",monospace;cursor:pointer}
+.pv-tab-btn{padding:6px 12px;border:2px solid currentColor;border-radius:5px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;opacity:.65}
+.pv-tab-btn.active{opacity:1;background:rgba(0,0,0,.08)}
+.pv-poll-bar{height:8px;border-radius:4px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:4px}
+.pv-poll-bar i{display:block;height:100%;background:#ff9f45;transition:width .25s}
+
+/* Eigenschaften-Inspektor rechts */
+.inspector{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:14px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
+.inspector h3{margin:0 0 8px;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center}
+.inspector h3 code{font:600 .78rem "JetBrains Mono",monospace;color:var(--sig);background:var(--card);padding:2px 6px;border-radius:4px}
+.insp-sec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.insp-sec-title{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:6px}
+.field{margin-bottom:8px}
+.field label{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute);margin-bottom:2px}
+.field label b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.field input[type=text],.field input[type=number],.field textarea,.field select{width:100%;font:500 .86rem "JetBrains Mono",monospace;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.field input[type=range]{width:100%;accent-color:var(--ink);margin:2px 0}
+.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.color-box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 7px;font-size:.78rem;color:var(--mute)}
+.color-row{display:flex;align-items:center;gap:6px;margin-top:3px}
+.color-row input[type=color]{width:32px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.color-row button{font-size:.72rem;padding:2px 6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer}
+.seg-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.seg-btns.two{grid-template-columns:1fr 1fr}
+.seg-btns button{padding:5px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;font:600 .78rem "JetBrains Mono",monospace;cursor:pointer}
+.seg-btns button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.badge-info{font-size:.78rem;background:var(--card);border:1px solid var(--line);padding:6px 8px;border-radius:4px;color:var(--mute);margin-top:6px;line-height:1.4}
+
+/* Code-Ausgabe */
+.code-out{width:100%;min-height:460px;font:14px/1.55 "JetBrains Mono",monospace;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:5px;padding:14px;white-space:pre;overflow:auto;margin:0}
+.msg{font-weight:700;font-size:.9rem;color:var(--sig)}
+
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+@media(max-width:1040px){.workspace{grid-template-columns:1fr}.inspector{position:static;max-height:none}}
+@media(max-width:780px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none}main{padding:18px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="top"><div id="lamp" aria-hidden="true">&lt;/&gt;</div><h1>HTML-Designer</h1></div>
+  <p>Inhalte &amp; interaktive Elemente visuell bauen.</p>
+
+  <h4 class="grp" style="border-top:0;padding-top:0">Interaktive Elemente</h4>
+  <div class="palette" id="paletteInter"></div>
+
+  <h4 class="grp">Basis-Bausteine</h4>
+  <div class="palette" id="paletteBase"></div>
+
+  <h4 class="grp">Seiteneinstellungen</h4>
+  <label class="set">Seitentitel (&lt;title&gt;)
+    <input type="text" id="pageTitle" value="Meine Webseite">
+  </label>
+  <div class="set-row">
+    <label>Seitenhintergrund
+      <input type="color" id="pageBg" value="#ffffff">
+    </label>
+    <label>Standard-Textfarbe
+      <input type="color" id="pageFg" value="#241a4d">
+    </label>
+  </div>
+  <label class="set">Seitenbreite (max. px)
+    <select id="pageWidth">
+      <option value="640">Schmal (640 px)</option>
+      <option value="860" selected>Mittel (860 px)</option>
+      <option value="1100">Breit (1100 px)</option>
+      <option value="100%">Volle Breite (100%)</option>
+    </select>
+  </label>
+</nav>
+
+<main>
+  <div class="head-bar">
+    <h2 id="viewTitle">Live-Arbeitsbereich</h2>
+    <div class="tabs">
+      <button class="tab on" data-view="live">1. Live-Designer</button>
+      <button class="tab" data-view="code">2. HTML-Code</button>
+    </div>
+  </div>
+
+  <!-- Ansicht 1: Live-Vorschau als Haupt-Editor -->
+  <section id="v-live">
+    <p class="hint">Ziehe Elemente an den <b>linken oder rechten Rand</b> eines Elements, um sie nebeneinander auf eine Höhe zu legen – oder nach oben/unten für eine eigene Zeile.</p>
+    <div class="workspace">
+      <div class="stage-shell">
+        <div class="browser-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span id="tabPreviewTitle">Meine Webseite</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.75rem">Auto-Umbruch bei &gt;100% Breite</span>
+        </div>
+        <div class="stage" id="stage"></div>
+      </div>
+
+      <aside class="inspector" id="inspector">
+        <div id="inspContent"></div>
+      </aside>
+    </div>
+
+    <div class="row">
+      <button class="btn alt" id="undoBtn" disabled>↶ Rückgängig</button>
+      <button class="btn alt" id="loadSample">Beispiel (Text neben Bild + Quiz)</button>
+      <button class="btn alt" id="clearAll">Seite leeren</button>
+      <button class="btn" id="dlDirect">Fertige .html-Datei speichern</button>
+    </div>
+  </section>
+
+  <!-- Ansicht 2: Fertiger HTML-Code -->
+  <section id="v-code" hidden>
+    <p class="hint">Der komplette HTML-, CSS- und JavaScript-Code wird automatisch erzeugt:</p>
+    <pre class="code-out" id="codeOut"></pre>
+    <div class="row">
+      <button class="btn" id="copyCode">Code kopieren</button>
+      <button class="btn alt" id="dlCode">Als .html-Datei herunterladen</button>
+      <span class="msg" id="codeMsg"></span>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const escAttr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escHtml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function flashLamp(){
+  const l=$('#lamp');
+  l.classList.add('on');
+  clearTimeout(l._t);
+  l._t=setTimeout(()=>l.classList.remove('on'),240);
+}
+
+/* ---------- Bausteine-Katalog ---------- */
+/* inline: true => Element teilt sich eine Zeile mit Nachbarn, solange Gesamtbreite <= 100% */
+const DEFAULT_STYLE={fontSize:16,color:'',bg:'',align:'left',vAlign:'center',padding:8,radius:6,width:100,inline:false};
+
+const CATALOG={
+  /* --- Interaktive Bausteine --- */
+  quiz:{
+    group:'inter',label:'Quiz-Frage',tag:'<quiz>',
+    defaults:{
+      question:'Welche Auszeichnungssprache bildet das Grundgerüst einer Webseite?',
+      opt1:'HTML',
+      opt2:'CSS',
+      opt3:'SQL',
+      opt4:'',
+      correct:'1',
+      okMsg:'Richtig! HTML strukturiert die Inhalte einer Webseite.',
+      errMsg:'Nicht ganz – versuche es noch einmal.'
+    },
+    style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8},
+    fields:[
+      {k:'question',label:'Quiz-Frage',type:'text'},
+      {k:'opt1',label:'Antwort 1',type:'text'},
+      {k:'opt2',label:'Antwort 2',type:'text'},
+      {k:'opt3',label:'Antwort 3 (optional)',type:'text'},
+      {k:'opt4',label:'Antwort 4 (optional)',type:'text'},
+      {k:'correct',label:'Richtige Antwort (Nummer)',type:'select',opts:['1','2','3','4']},
+      {k:'okMsg',label:'Text bei richtiger Antwort',type:'text'},
+      {k:'errMsg',label:'Text bei falscher Antwort',type:'text'}
+    ],
+    preview:(d,_,blk)=>{
+      const opts=[d.opt1,d.opt2,d.opt3,d.opt4].map((t,i)=>({t:t.trim(),num:String(i+1)})).filter(o=>o.t);
+      const st=blk._state||{chosen:null};
+      let fb='';
+      if(st.chosen){
+        const isOk=st.chosen===d.correct;
+        fb=`<div style="margin-top:8px;font-weight:700;color:${isOk?'#b85000':'#c2255c'}">${escHtml(isOk?d.okMsg:d.errMsg)}</div>`;
+      }
+      return `<div>
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7;font-weight:700;margin-bottom:4px">Quiz</div>
+        <div class="editable-target" contenteditable="true" data-field="question" style="font-weight:700;font-size:1.15em;margin-bottom:10px">${escHtml(d.question)}</div>
+        ${opts.map(o=>{
+          let cls='pv-quiz-opt';
+          if(st.chosen===o.num) cls+=o.num===d.correct?' ok':' no';
+          return `<button type="button" class="${cls}" data-quiz-pick="${o.num}">${escHtml(o.t)}</button>`;
+        }).join('')}
+        ${fb}
+      </div>`;
+    },
+    bindPreview:(el,blk,rerender)=>{
+      el.querySelectorAll('[data-quiz-pick]').forEach(btn=>{
+        btn.onclick=e=>{
+          e.stopPropagation();
+          blk._state={chosen:btn.dataset.quizPick};
+          rerender();
+        };
+      });
+    },
+    exportHtml:(d,st)=>{
+      const opts=[d.opt1,d.opt2,d.opt3,d.opt4].map((t,i)=>({t:t.trim(),num:String(i+1)})).filter(o=>o.t);
+      const qid='quiz_'+Math.random().toString(36).slice(2,8);
+      return `  <div id="${qid}"${st} data-correct="${escAttr(d.correct)}" data-ok="${escAttr(d.okMsg)}" data-err="${escAttr(d.errMsg)}">
+    <div style="font-weight:700;font-size:1.15em;margin-bottom:10px;">${escHtml(d.question)}</div>
+${opts.map(o=>`    <button type="button" onclick="checkQuiz('${qid}','${o.num}',this)" style="display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,0.8);color:inherit;font:inherit;font-weight:600;cursor:pointer;">${escHtml(o.t)}</button>`).join('\n')}
+    <div class="quiz-fb" style="margin-top:8px;font-weight:700;"></div>
+  </div>`;
+    }
+  },
+
+  counter:{
+    group:'inter',label:'Klick-Zähler',tag:'<counter>',
+    defaults:{title:'Zählerstand',start:'0',step:'1'},
+    style:{...DEFAULT_STYLE,fontSize:18,color:'#241a4d',bg:'#f4f2fb',align:'center',padding:16,radius:8},
+    fields:[
+      {k:'title',label:'Überschrift',type:'text'},
+      {k:'start',label:'Startwert',type:'number'},
+      {k:'step',label:'Schrittweite (+ / -)',type:'number'}
+    ],
+    preview:(d,_,blk)=>{
+      if(!blk._state) blk._state={val:Number(d.start)||0};
+      return `<div>
+        <div class="editable-target" contenteditable="true" data-field="title" style="font-weight:700;margin-bottom:8px">${escHtml(d.title)}</div>
+        <div style="display:inline-flex;align-items:center;gap:14px">
+          <button type="button" class="pv-cnt-btn" data-cnt="-1">−</button>
+          <strong style="font-size:1.6em;min-width:2.2em;display:inline-block;text-align:center">${blk._state.val}</strong>
+          <button type="button" class="pv-cnt-btn" data-cnt="1">+</button>
+        </div>
+      </div>`;
+    },
+    bindPreview:(el,blk,rerender)=>{
+      el.querySelectorAll('[data-cnt]').forEach(btn=>{
+        btn.onclick=e=>{
+          e.stopPropagation();
+          const step=Number(blk.data.step)||1;
+          if(!blk._state) blk._state={val:Number(blk.data.start)||0};
+          blk._state.val+=Number(btn.dataset.cnt)*step;
+          rerender();
+        };
+      });
+    },
+    exportHtml:(d,st)=>{
+      const cid='cnt_'+Math.random().toString(36).slice(2,8);
+      const start=Number(d.start)||0;
+      const step=Number(d.step)||1;
+      return `  <div id="${cid}"${st}>
+    <div style="font-weight:700;margin-bottom:8px;">${escHtml(d.title)}</div>
+    <div style="display:inline-flex;align-items:center;gap:14px;">
+      <button type="button" onclick="stepCounter('${cid}',-${step})" style="padding:6px 14px;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,0.8);color:inherit;font:700 1.1rem monospace;cursor:pointer;">−</button>
+      <strong class="cnt-val" style="font-size:1.6em;min-width:2.2em;display:inline-block;text-align:center;">${start}</strong>
+      <button type="button" onclick="stepCounter('${cid}',${step})" style="padding:6px 14px;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,0.8);color:inherit;font:700 1.1rem monospace;cursor:pointer;">+</button>
+    </div>
+  </div>`;
+    }
+  },
+
+  spoiler:{
+    group:'inter',label:'Aufklapp-Box / Lösung',tag:'<details>',
+    defaults:{summary:'Weitere Details anzeigen',body:'Hier stehen ergänzende Informationen, die bei Bedarf ein- und ausgeblendet werden können.'},
+    style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:14,radius:8},
+    fields:[
+      {k:'summary',label:'Sichtbare Überschrift',type:'text'},
+      {k:'body',label:'Versteckter Inhalt',type:'textarea'}
+    ],
+    preview:(d,_,blk)=>{
+      const open=blk._state?.open??true;
+      return `<details ${open?'open':''}>
+        <summary style="font-weight:700;cursor:pointer;user-select:none">${escHtml(d.summary)}</summary>
+        <p class="editable-target" contenteditable="true" data-field="body" style="margin:10px 0 0">${escHtml(d.body)}</p>
+      </details>`;
+    },
+    bindPreview:(el,blk)=>{
+      const det=el.querySelector('details');
+      if(det) det.ontoggle=()=>{ blk._state={open:det.open}; };
+    },
+    exportHtml:(d,st)=>`  <details${st}>
+    <summary style="font-weight:700;cursor:pointer;">${escHtml(d.summary)}</summary>
+    <p style="margin:10px 0 0;">${escHtml(d.body)}</p>
+  </details>`
+  },
+
+  tabs:{
+    group:'inter',label:'Tabs / Reiter',tag:'<tabs>',
+    defaults:{
+      tab1:'Überblick',text1:'Hier findest du eine kompakte Zusammenfassung des Themas.',
+      tab2:'Details',text2:'In diesem Bereich lassen sich einzelne Punkte genauer beschreiben.',
+      tab3:'Nächste Schritte',text3:'Notiere hier wichtige Aufgaben oder weiterführende Links.'
+    },
+    style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:16,radius:8},
+    fields:[
+      {k:'tab1',label:'Reiter 1 Titel',type:'text'},
+      {k:'text1',label:'Reiter 1 Inhalt',type:'textarea'},
+      {k:'tab2',label:'Reiter 2 Titel',type:'text'},
+      {k:'text2',label:'Reiter 2 Inhalt',type:'textarea'},
+      {k:'tab3',label:'Reiter 3 Titel (optional)',type:'text'},
+      {k:'text3',label:'Reiter 3 Inhalt',type:'textarea'}
+    ],
+    preview:(d,_,blk)=>{
+      const active=blk._state?.tab??0;
+      const list=[
+        {t:d.tab1,c:d.text1,k:'text1'},
+        {t:d.tab2,c:d.text2,k:'text2'},
+        {t:d.tab3,c:d.text3,k:'text3'}
+      ].filter(x=>x.t.trim());
+      const cur=list[active]||list[0];
+      return `<div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;border-bottom:1px solid rgba(0,0,0,.12);padding-bottom:8px">
+          ${list.map((x,i)=>`<button type="button" class="pv-tab-btn ${i===active?'active':''}" data-tab-idx="${i}">${escHtml(x.t)}</button>`).join('')}
+        </div>
+        <div class="editable-target" contenteditable="true" data-field="${cur.k}">${escHtml(cur.c)}</div>
+      </div>`;
+    },
+    bindPreview:(el,blk,rerender)=>{
+      el.querySelectorAll('[data-tab-idx]').forEach(btn=>{
+        btn.onclick=e=>{
+          e.stopPropagation();
+          blk._state={tab:Number(btn.dataset.tabIdx)};
+          rerender();
+        };
+      });
+    },
+    exportHtml:(d,st)=>{
+      const tid='tabs_'+Math.random().toString(36).slice(2,8);
+      const list=[{t:d.tab1,c:d.text1},{t:d.tab2,c:d.text2},{t:d.tab3,c:d.text3}].filter(x=>x.t.trim());
+      return `  <div id="${tid}"${st}>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;border-bottom:1px solid rgba(0,0,0,0.15);padding-bottom:8px;">
+${list.map((x,i)=>`      <button type="button" onclick="openTab('${tid}',${i})" style="padding:6px 12px;border:2px solid currentColor;border-radius:5px;background:${i===0?'rgba(0,0,0,0.1)':'transparent'};color:inherit;font:inherit;font-weight:700;cursor:pointer;">${escHtml(x.t)}</button>`).join('\n')}
+    </div>
+${list.map((x,i)=>`    <div class="tab-panel"${i===0?'':' hidden'}>${escHtml(x.c)}</div>`).join('\n')}
+  </div>`;
+    }
+  },
+
+  poll:{
+    group:'inter',label:'Abstimmung / Umfrage',tag:'<poll>',
+    defaults:{question:'Welches Format passt für diesen Beitrag am besten?',opt1:'Kurzer Überblick',opt2:'Ausführliche Anleitung',opt3:'Checkliste zum Nachschlagen'},
+    style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8},
+    fields:[
+      {k:'question',label:'Umfrage-Frage',type:'text'},
+      {k:'opt1',label:'Option 1',type:'text'},
+      {k:'opt2',label:'Option 2',type:'text'},
+      {k:'opt3',label:'Option 3 (optional)',type:'text'}
+    ],
+    preview:(d,_,blk)=>{
+      const opts=[d.opt1,d.opt2,d.opt3].map(x=>x.trim()).filter(Boolean);
+      if(!blk._state) blk._state={votes:opts.map(()=>0)};
+      while(blk._state.votes.length<opts.length) blk._state.votes.push(0);
+      const total=blk._state.votes.reduce((a,b)=>a+b,0);
+      return `<div>
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7;font-weight:700;margin-bottom:4px">Umfrage (${total} Stimmen)</div>
+        <div class="editable-target" contenteditable="true" data-field="question" style="font-weight:700;font-size:1.1em;margin-bottom:10px">${escHtml(d.question)}</div>
+        ${opts.map((o,i)=>{
+          const v=blk._state.votes[i]||0;
+          const pct=total?Math.round(v/total*100):0;
+          return `<div style="margin:8px 0">
+            <button type="button" class="pv-quiz-opt" data-vote="${i}" style="margin:0;display:flex;justify-content:space-between">
+              <span>${escHtml(o)}</span>
+              <span>${total?pct+'%':''}</span>
+            </button>
+            ${total?`<div class="pv-poll-bar"><i style="width:${pct}%"></i></div>`:''}
+          </div>`;
+        }).join('')}
+      </div>`;
+    },
+    bindPreview:(el,blk,rerender)=>{
+      el.querySelectorAll('[data-vote]').forEach(btn=>{
+        btn.onclick=e=>{
+          e.stopPropagation();
+          const idx=Number(btn.dataset.vote);
+          if(!blk._state) blk._state={votes:[0,0,0]};
+          blk._state.votes[idx]=(blk._state.votes[idx]||0)+1;
+          rerender();
+        };
+      });
+    },
+    exportHtml:(d,st)=>{
+      const pid='poll_'+Math.random().toString(36).slice(2,8);
+      const opts=[d.opt1,d.opt2,d.opt3].map(x=>x.trim()).filter(Boolean);
+      return `  <div id="${pid}"${st} data-votes="${opts.map(()=>0).join(',')}">
+    <div style="font-weight:700;font-size:1.1em;margin-bottom:10px;">${escHtml(d.question)}</div>
+${opts.map((o,i)=>`    <div style="margin:8px 0;">
+      <button type="button" onclick="votePoll('${pid}',${i})" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,0.8);color:inherit;font:inherit;font-weight:600;cursor:pointer;">
+        <span>${escHtml(o)}</span><span class="poll-pct"></span>
+      </button>
+      <div style="height:8px;border-radius:4px;background:rgba(0,0,0,0.12);overflow:hidden;margin-top:4px;"><i class="poll-bar" style="display:block;height:100%;width:0%;background:#ff9f45;transition:width .25s;"></i></div>
+    </div>`).join('\n')}
+  </div>`;
+    }
+  },
+
+  /* --- Basis-Bausteine --- */
+  h1:{
+    group:'base',label:'Hauptüberschrift',tag:'<h1>',
+    defaults:{text:'Willkommen auf meiner Seite'},
+    style:{...DEFAULT_STYLE,fontSize:38,align:'center',padding:4,radius:0},
+    fields:[{k:'text',label:'Überschriftentext',type:'text'}],
+    preview:d=>`<h1 class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit;color:inherit;text-align:inherit">${escHtml(d.text)}</h1>`,
+    exportHtml:(d,st)=>`  <h1${st}>${escHtml(d.text)}</h1>`
+  },
+  h2:{
+    group:'base',label:'Unterüberschrift',tag:'<h2>',
+    defaults:{text:'Wichtige Punkte im Überblick'},
+    style:{...DEFAULT_STYLE,fontSize:24,padding:4,radius:0},
+    fields:[{k:'text',label:'Abschnittstitel',type:'text'}],
+    preview:d=>`<h2 class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit;color:inherit;text-align:inherit">${escHtml(d.text)}</h2>`,
+    exportHtml:(d,st)=>`  <h2${st}>${escHtml(d.text)}</h2>`
+  },
+  p:{
+    group:'base',label:'Textabsatz',tag:'<p>',
+    defaults:{text:'Klicke direkt auf diesen Text, um ihn anzupassen, oder ändere rechts Schriftgröße, Breite und Farben.'},
+    style:{...DEFAULT_STYLE,fontSize:17,padding:6,radius:0},
+    fields:[{k:'text',label:'Absatztext',type:'textarea'}],
+    preview:d=>`<p class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit;color:inherit;text-align:inherit">${escHtml(d.text)}</p>`,
+    exportHtml:(d,st)=>`  <p${st}>${escHtml(d.text)}</p>`
+  },
+  img:{
+    group:'base',label:'Bild',tag:'<img>',
+    defaults:{src:'https://picsum.photos/500/360',alt:'Beispielbild'},
+    style:{...DEFAULT_STYLE,align:'center',padding:0,radius:12,width:45,inline:true},
+    fields:[
+      {k:'src',label:'Bild-URL oder Dateiname',type:'text'},
+      {k:'alt',label:'Beschreibung (alt)',type:'text'}
+    ],
+    preview:(d,s)=>`<div style="text-align:${s.align}"><img src="${escAttr(d.src)}" alt="${escAttr(d.alt)}" style="width:100%;max-width:100%;height:auto;border-radius:${s.radius}px;display:block"></div>`,
+    exportHtml:(d,st,s)=>`  <div${st}><img src="${escAttr(d.src)}" alt="${escAttr(d.alt)}" style="width:100%;max-width:100%;height:auto;border-radius:${s.radius}px;display:block;"></div>`
+  },
+  btn:{
+    group:'base',label:'Button / Link',tag:'<a>',
+    defaults:{text:'Mehr erfahren',href:'https://example.com',newTab:'ja'},
+    style:{...DEFAULT_STYLE,fontSize:16,color:'#ffffff',bg:'#241a4d',padding:12,radius:6},
+    fields:[
+      {k:'text',label:'Button-Text',type:'text'},
+      {k:'href',label:'Link-Ziel (URL)',type:'text'},
+      {k:'newTab',label:'In neuem Tab öffnen?',type:'select',opts:['ja','nein']}
+    ],
+    preview:(d,s)=>`<div style="text-align:${s.align}"><span class="editable-target" contenteditable="true" data-field="text" style="display:inline-block;background:${s.bg||'#241a4d'};color:${s.color||'#ffffff'};font-size:${s.fontSize}px;padding:${Math.max(4,s.padding*0.7)}px ${Math.max(10,s.padding*1.4)}px;border-radius:${s.radius}px;font-weight:700;text-decoration:none">${escHtml(d.text)}</span></div>`,
+    exportHtml:(d,st,s)=>{
+      const btnCss=`display:inline-block;background:${s.bg||'#241a4d'};color:${s.color||'#ffffff'};font-size:${s.fontSize}px;padding:${Math.max(4,Math.round(s.padding*0.7))}px ${Math.max(10,Math.round(s.padding*1.4))}px;border-radius:${s.radius}px;font-weight:700;text-decoration:none;`;
+      return `  <div${st}><a href="${escAttr(d.href)}"${d.newTab==='ja'?' target="_blank" rel="noopener"':''} style="${btnCss}">${escHtml(d.text)}</a></div>`;
+    }
+  },
+  card:{
+    group:'base',label:'Info-Box / Karte',tag:'<div>',
+    defaults:{title:'Kurz notiert',text:'Dieser Bereich eignet sich für Hinweise, Zusammenfassungen oder wichtige Merksätze.'},
+    style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8},
+    fields:[
+      {k:'title',label:'Box-Überschrift',type:'text'},
+      {k:'text',label:'Box-Text',type:'textarea'}
+    ],
+    preview:(d,s)=>`<div><h3 class="editable-target" contenteditable="true" data-field="title" style="margin:0 0 6px;font-size:${Math.round(s.fontSize*1.25)}px">${escHtml(d.title)}</h3><p class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit">${escHtml(d.text)}</p></div>`,
+    exportHtml:(d,st,s)=>`  <div${st}>\n    <h3 style="margin:0 0 6px;font-size:${Math.round(s.fontSize*1.25)}px;">${escHtml(d.title)}</h3>\n    <p style="margin:0;">${escHtml(d.text)}</p>\n  </div>`
+  },
+  list:{
+    group:'base',label:'Liste',tag:'<ul>',
+    defaults:{type:'ul',items:'Erster Punkt\nZweiter Punkt\nDritter Punkt'},
+    style:{...DEFAULT_STYLE,fontSize:17,padding:6,radius:0},
+    fields:[
+      {k:'type',label:'Listenart',type:'select',opts:['ul','ol']},
+      {k:'items',label:'Einträge (1 Zeile = 1 Punkt)',type:'textarea'}
+    ],
+    preview:d=>{
+      const lis=d.items.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${escHtml(x)}</li>`).join('');
+      return `<${d.type} style="margin:0;padding-left:22px;font-size:inherit;color:inherit">${lis}</${d.type}>`;
+    },
+    exportHtml:(d,st)=>{
+      const lis=d.items.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`    <li>${escHtml(x)}</li>`).join('\n');
+      return `  <${d.type}${st}>\n${lis}\n  </${d.type}>`;
+    }
+  },
+  hr:{
+    group:'base',label:'Trennlinie',tag:'<hr>',
+    defaults:{},
+    style:{...DEFAULT_STYLE,color:'#d9d3ee',align:'center',padding:4,radius:0},
+    fields:[],
+    preview:(_,s)=>`<hr style="border:0;border-top:2px solid ${s.color||'#d9d3ee'};width:100%;margin:4px 0">`,
+    exportHtml:(_,st,s)=>`  <hr${st} style="border:0;border-top:2px solid ${s.color||'#d9d3ee'};width:${s.width}%;">`
+  }
+};
+
+/* ---------- Zustand & Rückgängig-Verlauf ---------- */
+let blocks=[];
+let history=[];
+let uid=1;
+let selectedId=null;
+let dragSource=null;
+
+function saveHistory(){
+  history.push(JSON.stringify(blocks));
+  if(history.length>25) history.shift();
+  $('#undoBtn').disabled=history.length===0;
+}
+
+function undo(){
+  if(!history.length) return;
+  blocks=JSON.parse(history.pop());
+  $('#undoBtn').disabled=history.length===0;
+  if(!blocks.some(b=>b.id===selectedId)) selectedId=blocks[0]?.id||null;
+  flashLamp();
+  renderAll();
+}
+
+function getSelected(){
+  return blocks.find(b=>b.id===selectedId)||null;
+}
+
+function addBlock(type,atIndex=blocks.length,makeInline=false){
+  const spec=CATALOG[type];
+  if(!spec) return;
+  saveHistory();
+  const st={...DEFAULT_STYLE,...spec.style};
+  if(makeInline){
+    st.inline=true;
+    if(st.width>50) st.width=48;
+  }
+  const item={id:uid++,type,data:{...spec.defaults},style:st};
+  blocks.splice(atIndex,0,item);
+  selectedId=item.id;
+  flashLamp();
+  renderAll();
+}
+
+function moveBlock(from,to,sideMode=null){
+  if(from<0||from>=blocks.length) return;
+  saveHistory();
+  const [item]=blocks.splice(from,1);
+  if(to>from) to--;
+  const target=Math.max(0,Math.min(blocks.length,to));
+
+  /* Wenn seitlich auf ein Element gezogen wurde: beide nebeneinander setzen (<= 100% Gesamtbreite) */
+  if(sideMode==='left'||sideMode==='right'){
+    const neighbor=sideMode==='left'?blocks[target]:blocks[target-1];
+    item.style.inline=true;
+    if(item.style.width>52) item.style.width=48;
+    if(neighbor){
+      neighbor.style.inline=true;
+      if(neighbor.style.width+item.style.width>98){
+        neighbor.style.width=Math.max(25,98-item.style.width);
+      }
+    }
+  }
+
+  blocks.splice(target,0,item);
+  selectedId=item.id;
+  flashLamp();
+  renderAll();
+}
+
+/* ---------- Palette links aufbauen ---------- */
+Object.entries(CATALOG).forEach(([type,spec])=>{
+  const target=spec.group==='inter'?$('#paletteInter'):$('#paletteBase');
+  const b=document.createElement('button');
+  b.className='pal-item'+(spec.group==='inter'?' inter':'');
+  b.draggable=true;
+  b.innerHTML=`<span>+ ${escHtml(spec.label)}</span><code>${escHtml(spec.tag)}</code>`;
+  b.onclick=()=>addBlock(type);
+  b.ondragstart=e=>{
+    dragSource={kind:'palette',type};
+    e.dataTransfer.effectAllowed='copy';
+    e.dataTransfer.setData('text/plain',type);
+  };
+  b.ondragend=()=>{ dragSource=null; clearDropMarkers(); };
+  target.appendChild(b);
+});
+
+/* ---------- Live-Stage ---------- */
+const stage=$('#stage');
+
+function clearDropMarkers(){
+  stage.classList.remove('drag-over');
+  stage.querySelectorAll('.live-item').forEach(el=>el.classList.remove('drop-above','drop-below','drop-left','drop-right'));
+}
+
+stage.ondragover=e=>{
+  e.preventDefault();
+  stage.classList.add('drag-over');
+};
+stage.ondragleave=e=>{
+  if(!stage.contains(e.relatedTarget)) stage.classList.remove('drag-over');
+};
+stage.ondrop=e=>{
+  e.preventDefault();
+  clearDropMarkers();
+  if(!dragSource) return;
+  if(dragSource.kind==='palette') addBlock(dragSource.type,blocks.length,false);
+  else if(dragSource.kind==='block') moveBlock(dragSource.index,blocks.length,null);
+  dragSource=null;
+};
+stage.onclick=e=>{
+  if(e.target===stage){
+    selectedId=null;
+    renderAll();
+  }
+};
+
+/* ---------- Zeilen-Layout berechnen (verhindert Versatz wie im Screenshot) ---------- */
+function computeRows(list){
+  const rows=[];
+  let currentRow=[];
+  let usedWidth=0;
+
+  list.forEach((blk,idx)=>{
+    const w=Math.min(100,Math.max(20,Number(blk.style.width)||100));
+    const wantsInline=Boolean(blk.style.inline)&&w<=80;
+
+    if(!wantsInline){
+      if(currentRow.length){
+        rows.push(currentRow);
+        currentRow=[];
+        usedWidth=0;
+      }
+      rows.push([{blk,idx,w}]);
+    }else{
+      const gap=currentRow.length?2:0;
+      /* Solange Elemente sich nicht berühren (Summe <= 100%), bleiben sie auf derselben Höhe */
+      if(currentRow.length>0 && usedWidth+gap+w<=100){
+        currentRow.push({blk,idx,w});
+        usedWidth+=gap+w;
+      }else{
+        if(currentRow.length) rows.push(currentRow);
+        currentRow=[{blk,idx,w}];
+        usedWidth=w;
+      }
+    }
+  });
+  if(currentRow.length) rows.push(currentRow);
+  return rows;
+}
+
+function applyItemBoxStyle(el,blk,inMultiRow){
+  const s=blk.style;
+  el.style.width=s.width+'%';
+  el.style.alignSelf=inMultiRow?(s.vAlign==='top'?'flex-start':s.vAlign==='bottom'?'flex-end':'center'):'auto';
+
+  /* Horizontale Ausrichtung, wenn Element allein in einer Zeile steht */
+  if(!inMultiRow && s.width<100){
+    el.style.marginLeft=s.align==='center'||s.align==='right'?'auto':'0';
+    el.style.marginRight=s.align==='center'?'auto':'0';
+  }else{
+    el.style.marginLeft='0';
+    el.style.marginRight='0';
+  }
+
+  if(blk.type==='btn'||blk.type==='img'||blk.type==='hr'){
+    el.style.padding='2px';
+    el.style.backgroundColor='transparent';
+    return;
+  }
+  el.style.fontSize=s.fontSize+'px';
+  el.style.color=s.color||'inherit';
+  el.style.backgroundColor=s.bg||'transparent';
+  el.style.textAlign=s.align;
+  el.style.padding=s.padding+'px';
+  el.style.borderRadius=s.radius+'px';
+}
+
+function getDropZone(e,el,blk){
+  const rect=el.getBoundingClientRect();
+  const x=e.clientX-rect.left;
+  const y=e.clientY-rect.top;
+  /* Seitliche Zonen (links/rechts 22%), um zwei Elemente auf eine Höhe zu legen */
+  if(x<rect.width*0.22) return 'left';
+  if(x>rect.width*0.78) return 'right';
+  return y<rect.height/2?'above':'below';
+}
+
+function renderStage(){
+  stage.style.backgroundColor=$('#pageBg').value;
+  stage.style.color=$('#pageFg').value;
+  $('#tabPreviewTitle').textContent=$('#pageTitle').value.trim()||'Meine Webseite';
+
+  stage.innerHTML='';
+  if(!blocks.length){
+    stage.innerHTML='<div class="empty-msg">Deine Seite ist noch leer.<br>Klicke links auf einen Baustein oder ziehe ihn direkt hier hinein.</div>';
+    return;
+  }
+
+  const rows=computeRows(blocks);
+
+  rows.forEach(row=>{
+    const inMultiRow=row.length>1;
+
+    row.forEach(({blk,idx})=>{
+      const spec=CATALOG[blk.type];
+      const el=document.createElement('div');
+      el.className='live-item'+(blk.id===selectedId?' selected':'');
+      applyItemBoxStyle(el,blk,inMultiRow);
+
+      const bar=document.createElement('div');
+      bar.className='item-bar';
+      bar.innerHTML=`
+        <span class="grip" draggable="true" title="Ziehen: oben/unten = neue Zeile, links/rechts = nebeneinander">⋮⋮ ${escHtml(spec.tag)}</span>
+        <button type="button" title="Nach oben / links" data-act="up">↑</button>
+        <button type="button" title="Nach unten / rechts" data-act="down">↓</button>
+        <button type="button" title="Duplizieren" data-act="dup">⧉</button>
+        <button type="button" class="del" title="Löschen" data-act="del">✕</button>
+      `;
+
+      const grip=bar.querySelector('.grip');
+      grip.ondragstart=e=>{
+        dragSource={kind:'block',index:idx};
+        el.classList.add('dragging');
+        e.dataTransfer.effectAllowed='move';
+        e.dataTransfer.setData('text/plain',String(idx));
+      };
+      grip.ondragend=()=>{
+        el.classList.remove('dragging');
+        dragSource=null;
+        clearDropMarkers();
+      };
+
+      bar.onclick=e=>{
+        e.stopPropagation();
+        const b=e.target.closest('button');
+        if(!b) return;
+        const act=b.dataset.act;
+        if(act==='up') moveBlock(idx,idx-1);
+        else if(act==='down') moveBlock(idx,idx+2);
+        else if(act==='dup'){
+          saveHistory();
+          const copy={id:uid++,type:blk.type,data:{...blk.data},style:{...blk.style}};
+          blocks.splice(idx+1,0,copy);
+          selectedId=copy.id;
+          flashLamp();
+          renderAll();
+        }else if(act==='del'){
+          saveHistory();
+          blocks.splice(idx,1);
+          if(selectedId===blk.id) selectedId=blocks[0]?.id||null;
+          flashLamp();
+          renderAll();
+        }
+      };
+
+      const content=document.createElement('div');
+      content.innerHTML=spec.preview(blk.data,blk.style,blk);
+
+      if(spec.bindPreview){
+        spec.bindPreview(content,blk,()=>{
+          selectedId=blk.id;
+          renderAll();
+        });
+      }
+
+      content.querySelectorAll('[contenteditable="true"]').forEach(ed=>{
+        ed.oninput=()=>{
+          const f=ed.dataset.field;
+          blk.data[f]=ed.innerText;
+          const inspField=document.querySelector(`#inspContent [data-bind="${f}"]`);
+          if(inspField) inspField.value=blk.data[f];
+        };
+      });
+
+      el.onclick=e=>{
+        e.stopPropagation();
+        if(selectedId!==blk.id){
+          selectedId=blk.id;
+          renderAll();
+          const ed=stage.querySelector('.live-item.selected [contenteditable="true"]');
+          if(ed&&e.target.closest('[contenteditable="true"]')) ed.focus();
+        }
+      };
+
+      el.ondragover=e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        const zone=getDropZone(e,el,blk);
+        el.classList.toggle('drop-above',zone==='above');
+        el.classList.toggle('drop-below',zone==='below');
+        el.classList.toggle('drop-left',zone==='left');
+        el.classList.toggle('drop-right',zone==='right');
+      };
+      el.ondragleave=()=>el.classList.remove('drop-above','drop-below','drop-left','drop-right');
+      el.ondrop=e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        const zone=getDropZone(e,el,blk);
+        const sideMode=(zone==='left'||zone==='right')?zone:null;
+        const targetIdx=(zone==='above'||zone==='left')?idx:idx+1;
+        clearDropMarkers();
+        if(!dragSource) return;
+
+        if(dragSource.kind==='palette'){
+          addBlock(dragSource.type,targetIdx,Boolean(sideMode));
+          if(sideMode){
+            blk.style.inline=true;
+            if(blk.style.width>52) blk.style.width=48;
+            renderAll();
+          }
+        }else if(dragSource.kind==='block'){
+          moveBlock(dragSource.index,targetIdx,sideMode);
+        }
+        dragSource=null;
+      };
+
+      el.append(bar,content);
+      stage.appendChild(el);
+    });
+
+    /* Unsichtbarer Zeilenumbruch nach jeder berechneten Zeile, damit nichts versehentlich hochrutscht */
+    const br=document.createElement('div');
+    br.style.flexBasis='100%';
+    br.style.height='0';
+    stage.appendChild(br);
+  });
+}
+
+/* ---------- Eigenschaften-Inspektor ---------- */
+function renderInspector(){
+  const box=$('#inspContent');
+  const blk=getSelected();
+  if(!blk){
+    box.innerHTML=`<h3>Eigenschaften</h3><p class="hint" style="margin:0">Klicke ein Element in der Live-Vorschau an, um Größe, Platzierung (nebeneinander / eigene Zeile), Farben und Inhalte zu bearbeiten.</p>`;
+    return;
+  }
+  const spec=CATALOG[blk.type];
+  const s=blk.style;
+
+  let fieldsHtml='';
+  if(spec.fields.length){
+    fieldsHtml='<div class="insp-sec"><div class="insp-sec-title">Inhalt &amp; Logik</div>';
+    spec.fields.forEach(f=>{
+      if(f.type==='textarea'){
+        fieldsHtml+=`<div class="field"><label>${escHtml(f.label)}</label><textarea rows="2" data-bind="${f.k}">${escHtml(blk.data[f.k]||'')}</textarea></div>`;
+      }else if(f.type==='select'){
+        const opts=f.opts.map(o=>`<option value="${o}"${blk.data[f.k]===o?' selected':''}>${o}</option>`).join('');
+        fieldsHtml+=`<div class="field"><label>${escHtml(f.label)}</label><select data-bind="${f.k}">${opts}</select></div>`;
+      }else if(f.type==='number'){
+        fieldsHtml+=`<div class="field"><label>${escHtml(f.label)}</label><input type="number" data-bind="${f.k}" value="${escAttr(blk.data[f.k]??0)}"></div>`;
+      }else{
+        fieldsHtml+=`<div class="field"><label>${escHtml(f.label)}</label><input type="text" data-bind="${f.k}" value="${escAttr(blk.data[f.k]||'')}"></div>`;
+      }
+    });
+    fieldsHtml+='</div>';
+  }
+
+  const showTextControls=blk.type!=='img'&&blk.type!=='hr';
+  const showBgControl=blk.type!=='img'&&blk.type!=='hr';
+
+  box.innerHTML=`
+    <h3>${escHtml(spec.label)} <code>${escHtml(spec.tag)}</code></h3>
+
+    <div class="insp-sec">
+      <div class="insp-sec-title">Anordnung &amp; Breite</div>
+      <div class="field">
+        <label>Zeilen-Modus</label>
+        <div class="seg-btns two">
+          <button type="button" data-inline="0" class="${!s.inline?'on':''}">Eigene Zeile</button>
+          <button type="button" data-inline="1" class="${s.inline?'on':''}">Nebeneinander</button>
+        </div>
+        ${s.inline?'<div class="badge-info">Liegt auf einer Höhe mit Nachbarn, solange die Gesamtbreite unter 100 % bleibt.</div>':''}
+      </div>
+      <div class="field">
+        <label>Element-Breite <b id="valW">${s.width}%</b></label>
+        <input type="range" id="stW" min="20" max="100" step="2" value="${s.width}">
+      </div>
+      ${s.inline?`
+      <div class="field">
+        <label>Höhen-Ausrichtung in der Zeile</label>
+        <div class="seg-btns">
+          <button type="button" data-val="top" class="${s.vAlign==='top'?'on':''}">Oben</button>
+          <button type="button" data-val="center" class="${s.vAlign==='center'?'on':''}">Mittig</button>
+          <button type="button" data-val="bottom" class="${s.vAlign==='bottom'?'on':''}">Unten</button>
+        </div>
+      </div>`:''}
+    </div>
+
+    ${fieldsHtml}
+
+    <div class="insp-sec">
+      <div class="insp-sec-title">Farben</div>
+      <div class="color-grid">
+        <div class="color-box">
+          <div>${blk.type==='hr'?'Linienfarbe':'Textfarbe'}</div>
+          <div class="color-row">
+            <input type="color" id="stColor" value="${s.color||'#241a4d'}">
+            <button type="button" id="rstColor">Auto</button>
+          </div>
+        </div>
+        ${showBgControl?`
+        <div class="color-box">
+          <div>Hintergrund</div>
+          <div class="color-row">
+            <input type="color" id="stBg" value="${s.bg||'#f4f2fb'}">
+            <button type="button" id="rstBg">Leer</button>
+          </div>
+        </div>`:''}
+      </div>
+    </div>
+
+    <div class="insp-sec">
+      <div class="insp-sec-title">Schrift &amp; Abstände</div>
+      ${showTextControls?`
+      <div class="field">
+        <label>Schriftgröße <b id="valFs">${s.fontSize} px</b></label>
+        <input type="range" id="stFs" min="12" max="64" value="${s.fontSize}">
+      </div>`:''}
+      ${blk.type!=='img'&&blk.type!=='hr'?`
+      <div class="field">
+        <label>Innenabstand <b id="valPad">${s.padding} px</b></label>
+        <input type="range" id="stPad" min="0" max="48" value="${s.padding}">
+      </div>`:''}
+      <div class="field">
+        <label>Ecken-Rundung <b id="valRad">${s.radius} px</b></label>
+        <input type="range" id="stRad" min="0" max="32" value="${s.radius}">
+      </div>
+    </div>
+
+    <div class="insp-sec">
+      <div class="insp-sec-title">Text-Ausrichtung</div>
+      <div class="seg-btns">
+        <button type="button" data-al="left" class="${s.align==='left'?'on':''}">Links</button>
+        <button type="button" data-al="center" class="${s.align==='center'?'on':''}">Mitte</button>
+        <button type="button" data-al="right" class="${s.align==='right'?'on':''}">Rechts</button>
+      </div>
+    </div>
+  `;
+
+  /* Zeilenmodus (Eigene Zeile vs. Nebeneinander) */
+  box.querySelectorAll('[data-inline]').forEach(b=>b.onclick=()=>{
+    saveHistory();
+    const on=b.dataset.inline==='1';
+    blk.style.inline=on;
+    if(on && blk.style.width>60) blk.style.width=48;
+    if(!on && blk.style.width<60) blk.style.width=100;
+    renderAll();
+  });
+
+  /* Vertikale Ausrichtung */
+  box.querySelectorAll('[data-val]').forEach(b=>b.onclick=()=>{
+    blk.style.vAlign=b.dataset.val;
+    renderAll();
+  });
+
+  /* Inhaltsfelder */
+  box.querySelectorAll('[data-bind]').forEach(inp=>{
+    inp.oninput=()=>{
+      blk.data[inp.dataset.bind]=inp.value;
+      if(blk.type==='quiz') blk._state={chosen:null};
+      if(blk.type==='counter') blk._state={val:Number(blk.data.start)||0};
+      renderStage();
+    };
+  });
+
+  /* Farben */
+  $('#stColor').oninput=e=>{ blk.style.color=e.target.value; renderStage(); };
+  $('#rstColor').onclick=()=>{ blk.style.color=''; renderStage(); };
+  if($('#stBg')){
+    $('#stBg').oninput=e=>{ blk.style.bg=e.target.value; renderStage(); };
+    $('#rstBg').onclick=()=>{ blk.style.bg=''; renderStage(); };
+  }
+
+  /* Schieberegler */
+  if($('#stFs')) $('#stFs').oninput=e=>{
+    blk.style.fontSize=+e.target.value;
+    $('#valFs').textContent=blk.style.fontSize+' px';
+    renderStage();
+  };
+  $('#stW').oninput=e=>{
+    blk.style.width=+e.target.value;
+    $('#valW').textContent=blk.style.width+'%';
+    renderStage();
+  };
+  if($('#stPad')) $('#stPad').oninput=e=>{
+    blk.style.padding=+e.target.value;
+    $('#valPad').textContent=blk.style.padding+' px';
+    renderStage();
+  };
+  $('#stRad').oninput=e=>{
+    blk.style.radius=+e.target.value;
+    $('#valRad').textContent=blk.style.radius+' px';
+    renderStage();
+  };
+
+  /* Text-Ausrichtung */
+  box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{
+    blk.style.align=b.dataset.al;
+    renderAll();
+  });
+}
+
+function renderAll(){
+  renderStage();
+  renderInspector();
+}
+
+$('#pageTitle').oninput=renderStage;
+$('#pageBg').oninput=renderStage;
+$('#pageFg').oninput=renderStage;
+$('#undoBtn').onclick=undo;
+
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,[contenteditable="true"]')){
+    e.preventDefault();
+    undo();
+  }
+});
+
+/* ---------- HTML- & JS-Export generieren (mit sauberem Zeilen-Flexbox) ---------- */
+function inlineStyleAttr(blk,inMultiRow){
+  const s=blk.style;
+  const parts=[`font-size:${s.fontSize}px`,`box-sizing:border-box`];
+  if(s.color) parts.push(`color:${s.color}`);
+  if(s.bg) parts.push(`background-color:${s.bg}`);
+  if(s.align!=='left') parts.push(`text-align:${s.align}`);
+  if(s.padding>0) parts.push(`padding:${s.padding}px`);
+  if(s.radius>0) parts.push(`border-radius:${s.radius}px`);
+
+  if(inMultiRow){
+    parts.push(`width:${s.width}%`);
+  }else{
+    parts.push('margin-top:14px','margin-bottom:14px');
+    if(s.width<100){
+      parts.push(`width:${s.width}%`);
+      if(s.align==='center') parts.push('margin-left:auto','margin-right:auto');
+      if(s.align==='right') parts.push('margin-left:auto');
+    }
+  }
+  return parts.length?` style="${parts.join(';')};"`:'';
+}
+
+function buildHtml(){
+  const title=$('#pageTitle').value.trim()||'Meine Webseite';
+  const bg=$('#pageBg').value;
+  const fg=$('#pageFg').value;
+  const maxW=$('#pageWidth').value;
+  const widthCss=maxW==='100%'?'100%':maxW+'px';
+
+  const rows=computeRows(blocks);
+  const bodyLines=rows.map(row=>{
+    if(row.length===1){
+      const b=row[0].blk;
+      return CATALOG[b.type].exportHtml(b.data,inlineStyleAttr(b,false),b.style);
+    }
+    const vAlign=row[0].blk.style.vAlign==='top'?'flex-start':row[0].blk.style.vAlign==='bottom'?'flex-end':'center';
+    const inner=row.map(({blk})=>
+      '  '+CATALOG[blk.type].exportHtml(blk.data,inlineStyleAttr(blk,true),blk.style)
+    ).join('\n');
+    return `  <div class="row-group" style="display:flex;flex-wrap:wrap;gap:16px 2%;align-items:${vAlign};margin:16px 0;">\n${inner}\n  </div>`;
+  }).join('\n');
+
+  const needsScript=blocks.some(b=>['quiz','counter','tabs','poll'].includes(b.type));
+  const scriptBlock=needsScript?`
+  <script>
+    function checkQuiz(id, pick, btn) {
+      const box = document.getElementById(id);
+      const ok = pick === box.dataset.correct;
+      box.querySelectorAll('button').forEach(b => {
+        b.style.background = 'rgba(255,255,255,0.8)';
+        b.style.color = 'inherit';
+      });
+      btn.style.background = ok ? '#ff9f45' : '#ffd6e5';
+      btn.style.color = ok ? '#4a2200' : '#8a113b';
+      const fb = box.querySelector('.quiz-fb');
+      fb.style.color = ok ? '#b85000' : '#c2255c';
+      fb.textContent = ok ? box.dataset.ok : box.dataset.err;
+    }
+    function stepCounter(id, delta) {
+      const el = document.getElementById(id).querySelector('.cnt-val');
+      el.textContent = (parseInt(el.textContent, 10) || 0) + delta;
+    }
+    function openTab(id, idx) {
+      const box = document.getElementById(id);
+      box.querySelectorAll('button').forEach((b, i) => {
+        b.style.background = i === idx ? 'rgba(0,0,0,0.1)' : 'transparent';
+      });
+      box.querySelectorAll('.tab-panel').forEach((p, i) => {
+        p.hidden = i !== idx;
+      });
+    }
+    function votePoll(id, idx) {
+      const box = document.getElementById(id);
+      const votes = box.dataset.votes.split(',').map(Number);
+      votes[idx] = (votes[idx] || 0) + 1;
+      box.dataset.votes = votes.join(',');
+      const total = votes.reduce((a, b) => a + b, 0);
+      const pcts = box.querySelectorAll('.poll-pct');
+      const bars = box.querySelectorAll('.poll-bar');
+      votes.forEach((v, i) => {
+        const p = total ? Math.round(v / total * 100) : 0;
+        if (pcts[i]) pcts[i].textContent = p + '% (' + v + ')';
+        if (bars[i]) bars[i].style.width = p + '%';
+      });
+    }
+  <\/script>`:'';
+
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escHtml(title)}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      background-color: ${bg};
+      color: ${fg};
+      max-width: ${widthCss};
+      margin: 40px auto;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
+    @media (max-width: 640px) {
+      .row-group > * { width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+${bodyLines||'  <!-- Leere Seite -->'}${scriptBlock}
+</body>
+</html>`;
+}
+
+/* ---------- Tabs & Datei-Download ---------- */
+function switchView(v){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
+  $('#v-live').hidden=v!=='live';
+  $('#v-code').hidden=v!=='code';
+  if(v==='live'){
+    $('#viewTitle').textContent='Live-Arbeitsbereich';
+    renderAll();
+  }else{
+    $('#viewTitle').textContent='Generierter HTML-Code';
+    $('#codeOut').textContent=buildHtml();
+  }
+  flashLamp();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchView(t.dataset.view));
+
+function downloadHtml(){
+  const html=buildHtml();
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=($('#pageTitle').value.trim().toLowerCase().replace(/[^a-z0-9äöüß-]+/g,'-')||'meine-seite')+'.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  flashLamp();
+}
+
+$('#dlDirect').onclick=downloadHtml;
+$('#dlCode').onclick=downloadHtml;
+
+$('#copyCode').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(buildHtml());
+    $('#codeMsg').textContent='✓ Code kopiert!';
+    setTimeout(()=>$('#codeMsg').textContent='',2500);
+  }catch(e){
+    $('#codeMsg').textContent='Bitte manuell markieren und kopieren.';
+  }
+};
+
+$('#clearAll').onclick=()=>{
+  saveHistory();
+  blocks=[];
+  selectedId=null;
+  renderAll();
+};
+
+function loadSample(){
+  blocks=[
+    {id:uid++,type:'h1',data:{text:'Mein Projekt-Überblick'},style:{...DEFAULT_STYLE,fontSize:38,align:'center',padding:4,radius:0,width:100,inline:false}},
+    {id:uid++,type:'hr',data:{},style:{...DEFAULT_STYLE,color:'#d9d3ee',align:'center',padding:4,radius:0,width:100,inline:false}},
+    {id:uid++,type:'p',data:{text:'Dieser Bereich zeigt eine kurze Einführung zusammen mit einem Bild nebeneinander. Sobald beide Elemente zusammen mehr als 100 % Breite einnehmen, rutschen sie automatisch untereinander.'},style:{...DEFAULT_STYLE,fontSize:17,padding:8,radius:0,width:56,inline:true,vAlign:'center'}},
+    {id:uid++,type:'img',data:{src:'https://picsum.photos/480/320',alt:'Beispielbild für den Projekt-Überblick'},style:{...DEFAULT_STYLE,align:'center',padding:0,radius:12,width:40,inline:true,vAlign:'center'}},
+    {id:uid++,type:'quiz',data:{
+      question:'Welches Element erzeugt in HTML eine Hauptüberschrift?',
+      opt1:'<h1>',
+      opt2:'<p>',
+      opt3:'<ul>',
+      opt4:'',
+      correct:'1',
+      okMsg:'Richtig! Mit <h1> wird die wichtigste Überschrift gekennzeichnet.',
+      errMsg:'Nicht ganz – versuche es noch einmal.'
+    },style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8,width:100,inline:false}}
+  ];
+  selectedId=blocks[2].id;
+  renderAll();
+  flashLamp();
+}
+
+$('#loadSample').onclick=loadSample;
+loadSample();
+</script>
+</body>
+</html>
