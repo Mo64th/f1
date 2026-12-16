@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>HTML-Designer (Interaktiver Live-Editor)</title>
+<title>HTML Designer (Interactive Live Editor)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -44,10 +44,10 @@ h2{font-size:1.75rem;line-height:1.15;margin:0}
 .row{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap;align-items:center}
 .hint{color:var(--mute);font-size:.9rem;margin:0 0 10px}
 
-/* Split-Arbeitsbereich */
+/* Split workspace */
 .workspace{display:grid;grid-template-columns:1fr 295px;gap:18px;align-items:start}
 
-/* Live-Stage mit Flex-Zeilen für nebeneinanderliegende Elemente */
+/* Live stage with flex rows for side-by-side elements */
 .stage-shell{border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
 .browser-bar{background:var(--paper);border-bottom:1px solid var(--line);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--mute)}
 .dots{display:flex;gap:5px}
@@ -56,7 +56,7 @@ h2{font-size:1.75rem;line-height:1.15;margin:0}
 .stage.drag-over{outline:3px dashed var(--sig);outline-offset:-6px}
 .empty-msg{width:100%;text-align:center;color:#6d6595;padding:90px 20px;font-size:1rem;border:2px dashed #d9d3ee;border-radius:6px;pointer-events:none}
 
-/* Live-Elemente */
+/* Live elements */
 .live-item{position:relative;border:2px solid transparent;border-radius:4px;transition:border-color .12s,box-shadow .12s;min-width:0}
 .live-item:hover{border-color:rgba(217,72,15,.45)}
 .live-item.selected{border-color:var(--sig);box-shadow:0 0 0 3px rgba(255,159,69,.3)}
@@ -76,7 +76,7 @@ h2{font-size:1.75rem;line-height:1.15;margin:0}
 .editable-target{outline:none;cursor:text}
 .editable-target:focus{background:rgba(255,159,69,.14);border-radius:3px}
 
-/* Interaktive Vorschau-Styles */
+/* Interactive preview styles */
 .pv-quiz-opt{display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,.75);color:inherit;font:inherit;font-weight:600;cursor:pointer;transition:transform .08s}
 .pv-quiz-opt:hover{transform:translateX(3px)}
 .pv-quiz-opt.ok{background:#ff9f45;color:#4a2200;border-color:#4a2200}
@@ -87,7 +87,7 @@ h2{font-size:1.75rem;line-height:1.15;margin:0}
 .pv-poll-bar{height:8px;border-radius:4px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:4px}
 .pv-poll-bar i{display:block;height:100%;background:#ff9f45;transition:width .25s}
 
-/* Eigenschaften-Inspektor rechts */
+/* Properties inspector on the right */
 .inspector{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:14px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
 .inspector h3{margin:0 0 8px;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center}
 .inspector h3 code{font:600 .78rem "JetBrains Mono",monospace;color:var(--sig);background:var(--card);padding:2px 6px;border-radius:4px}
@@ -109,7 +109,7 @@ h2{font-size:1.75rem;line-height:1.15;margin:0}
 .seg-btns button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .badge-info{font-size:.78rem;background:var(--card);border:1px solid var(--line);padding:6px 8px;border-radius:4px;color:var(--mute);margin-top:6px;line-height:1.4}
 
-/* Code-Ausgabe */
+/* Code output */
 .code-out{width:100%;min-height:460px;font:14px/1.55 "JetBrains Mono",monospace;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:5px;padding:14px;white-space:pre;overflow:auto;margin:0}
 .msg{font-weight:700;font-size:.9rem;color:var(--sig)}
 
@@ -121,55 +121,55 @@ h2{font-size:1.75rem;line-height:1.15;margin:0}
 <body>
 <div class="wrap">
 <nav>
-  <div class="top"><div id="lamp" aria-hidden="true">&lt;/&gt;</div><h1>HTML-Designer</h1></div>
-  <p>Inhalte &amp; interaktive Elemente visuell bauen.</p>
+  <div class="top"><div id="lamp" aria-hidden="true">&lt;/&gt;</div><h1>HTML Designer</h1></div>
+  <p>Build content &amp; interactive elements visually.</p>
 
-  <h4 class="grp" style="border-top:0;padding-top:0">Interaktive Elemente</h4>
+  <h4 class="grp" style="border-top:0;padding-top:0">Interactive Elements</h4>
   <div class="palette" id="paletteInter"></div>
 
-  <h4 class="grp">Basis-Bausteine</h4>
+  <h4 class="grp">Basic Blocks</h4>
   <div class="palette" id="paletteBase"></div>
 
-  <h4 class="grp">Seiteneinstellungen</h4>
-  <label class="set">Seitentitel (&lt;title&gt;)
-    <input type="text" id="pageTitle" value="Meine Webseite">
+  <h4 class="grp">Page Settings</h4>
+  <label class="set">Page title (&lt;title&gt;)
+    <input type="text" id="pageTitle" value="My Website">
   </label>
   <div class="set-row">
-    <label>Seitenhintergrund
+    <label>Page background
       <input type="color" id="pageBg" value="#ffffff">
     </label>
-    <label>Standard-Textfarbe
+    <label>Default text color
       <input type="color" id="pageFg" value="#241a4d">
     </label>
   </div>
-  <label class="set">Seitenbreite (max. px)
+  <label class="set">Page width (max. px)
     <select id="pageWidth">
-      <option value="640">Schmal (640 px)</option>
-      <option value="860" selected>Mittel (860 px)</option>
-      <option value="1100">Breit (1100 px)</option>
-      <option value="100%">Volle Breite (100%)</option>
+      <option value="640">Narrow (640 px)</option>
+      <option value="860" selected>Medium (860 px)</option>
+      <option value="1100">Wide (1100 px)</option>
+      <option value="100%">Full width (100%)</option>
     </select>
   </label>
 </nav>
 
 <main>
   <div class="head-bar">
-    <h2 id="viewTitle">Live-Arbeitsbereich</h2>
+    <h2 id="viewTitle">Live Workspace</h2>
     <div class="tabs">
-      <button class="tab on" data-view="live">1. Live-Designer</button>
-      <button class="tab" data-view="code">2. HTML-Code</button>
+      <button class="tab on" data-view="live">1. Live Designer</button>
+      <button class="tab" data-view="code">2. HTML Code</button>
     </div>
   </div>
 
-  <!-- Ansicht 1: Live-Vorschau als Haupt-Editor -->
+  <!-- View 1: Live preview as main editor -->
   <section id="v-live">
-    <p class="hint">Ziehe Elemente an den <b>linken oder rechten Rand</b> eines Elements, um sie nebeneinander auf eine Höhe zu legen – oder nach oben/unten für eine eigene Zeile.</p>
+    <p class="hint">Drag elements to the <b>left or right edge</b> of an element to place them side by side on one row – or up/down for their own row.</p>
     <div class="workspace">
       <div class="stage-shell">
         <div class="browser-bar">
           <div class="dots"><i></i><i></i><i></i></div>
-          <span id="tabPreviewTitle">Meine Webseite</span>
-          <span style="font-family:'JetBrains Mono',monospace;font-size:.75rem">Auto-Umbruch bei &gt;100% Breite</span>
+          <span id="tabPreviewTitle">My Website</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.75rem">Auto-wrap at &gt;100% width</span>
         </div>
         <div class="stage" id="stage"></div>
       </div>
@@ -180,20 +180,20 @@ h2{font-size:1.75rem;line-height:1.15;margin:0}
     </div>
 
     <div class="row">
-      <button class="btn alt" id="undoBtn" disabled>↶ Rückgängig</button>
-      <button class="btn alt" id="loadSample">Beispiel (Text neben Bild + Quiz)</button>
-      <button class="btn alt" id="clearAll">Seite leeren</button>
-      <button class="btn" id="dlDirect">Fertige .html-Datei speichern</button>
+      <button class="btn alt" id="undoBtn" disabled>↶ Undo</button>
+      <button class="btn alt" id="loadSample">Sample (Text next to image + Quiz)</button>
+      <button class="btn alt" id="clearAll">Clear page</button>
+      <button class="btn" id="dlDirect">Save finished .html file</button>
     </div>
   </section>
 
-  <!-- Ansicht 2: Fertiger HTML-Code -->
+  <!-- View 2: Generated HTML code -->
   <section id="v-code" hidden>
-    <p class="hint">Der komplette HTML-, CSS- und JavaScript-Code wird automatisch erzeugt:</p>
+    <p class="hint">The complete HTML, CSS, and JavaScript code is generated automatically:</p>
     <pre class="code-out" id="codeOut"></pre>
     <div class="row">
-      <button class="btn" id="copyCode">Code kopieren</button>
-      <button class="btn alt" id="dlCode">Als .html-Datei herunterladen</button>
+      <button class="btn" id="copyCode">Copy code</button>
+      <button class="btn alt" id="dlCode">Download as .html file</button>
       <span class="msg" id="codeMsg"></span>
     </div>
   </section>
@@ -212,34 +212,34 @@ function flashLamp(){
   l._t=setTimeout(()=>l.classList.remove('on'),240);
 }
 
-/* ---------- Bausteine-Katalog ---------- */
-/* inline: true => Element teilt sich eine Zeile mit Nachbarn, solange Gesamtbreite <= 100% */
+/* ---------- Blocks catalog ---------- */
+/* inline: true => Element shares a row with neighbors as long as total width <= 100% */
 const DEFAULT_STYLE={fontSize:16,color:'',bg:'',align:'left',vAlign:'center',padding:8,radius:6,width:100,inline:false};
 
 const CATALOG={
-  /* --- Interaktive Bausteine --- */
+  /* --- Interactive blocks --- */
   quiz:{
-    group:'inter',label:'Quiz-Frage',tag:'<quiz>',
+    group:'inter',label:'Quiz Question',tag:'<quiz>',
     defaults:{
-      question:'Welche Auszeichnungssprache bildet das Grundgerüst einer Webseite?',
+      question:'Which markup language forms the foundation of a webpage?',
       opt1:'HTML',
       opt2:'CSS',
       opt3:'SQL',
       opt4:'',
       correct:'1',
-      okMsg:'Richtig! HTML strukturiert die Inhalte einer Webseite.',
-      errMsg:'Nicht ganz – versuche es noch einmal.'
+      okMsg:'Correct! HTML structures the content of a webpage.',
+      errMsg:'Not quite – try again.'
     },
     style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8},
     fields:[
-      {k:'question',label:'Quiz-Frage',type:'text'},
-      {k:'opt1',label:'Antwort 1',type:'text'},
-      {k:'opt2',label:'Antwort 2',type:'text'},
-      {k:'opt3',label:'Antwort 3 (optional)',type:'text'},
-      {k:'opt4',label:'Antwort 4 (optional)',type:'text'},
-      {k:'correct',label:'Richtige Antwort (Nummer)',type:'select',opts:['1','2','3','4']},
-      {k:'okMsg',label:'Text bei richtiger Antwort',type:'text'},
-      {k:'errMsg',label:'Text bei falscher Antwort',type:'text'}
+      {k:'question',label:'Quiz question',type:'text'},
+      {k:'opt1',label:'Answer 1',type:'text'},
+      {k:'opt2',label:'Answer 2',type:'text'},
+      {k:'opt3',label:'Answer 3 (optional)',type:'text'},
+      {k:'opt4',label:'Answer 4 (optional)',type:'text'},
+      {k:'correct',label:'Correct answer (number)',type:'select',opts:['1','2','3','4']},
+      {k:'okMsg',label:'Message on correct answer',type:'text'},
+      {k:'errMsg',label:'Message on wrong answer',type:'text'}
     ],
     preview:(d,_,blk)=>{
       const opts=[d.opt1,d.opt2,d.opt3,d.opt4].map((t,i)=>({t:t.trim(),num:String(i+1)})).filter(o=>o.t);
@@ -281,13 +281,13 @@ ${opts.map(o=>`    <button type="button" onclick="checkQuiz('${qid}','${o.num}',
   },
 
   counter:{
-    group:'inter',label:'Klick-Zähler',tag:'<counter>',
-    defaults:{title:'Zählerstand',start:'0',step:'1'},
+    group:'inter',label:'Click Counter',tag:'<counter>',
+    defaults:{title:'Counter',start:'0',step:'1'},
     style:{...DEFAULT_STYLE,fontSize:18,color:'#241a4d',bg:'#f4f2fb',align:'center',padding:16,radius:8},
     fields:[
-      {k:'title',label:'Überschrift',type:'text'},
-      {k:'start',label:'Startwert',type:'number'},
-      {k:'step',label:'Schrittweite (+ / -)',type:'number'}
+      {k:'title',label:'Heading',type:'text'},
+      {k:'start',label:'Start value',type:'number'},
+      {k:'step',label:'Step size (+ / -)',type:'number'}
     ],
     preview:(d,_,blk)=>{
       if(!blk._state) blk._state={val:Number(d.start)||0};
@@ -327,12 +327,12 @@ ${opts.map(o=>`    <button type="button" onclick="checkQuiz('${qid}','${o.num}',
   },
 
   spoiler:{
-    group:'inter',label:'Aufklapp-Box / Lösung',tag:'<details>',
-    defaults:{summary:'Weitere Details anzeigen',body:'Hier stehen ergänzende Informationen, die bei Bedarf ein- und ausgeblendet werden können.'},
+    group:'inter',label:'Collapsible Box / Solution',tag:'<details>',
+    defaults:{summary:'Show more details',body:'Here you can place additional information that can be expanded or collapsed when needed.'},
     style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:14,radius:8},
     fields:[
-      {k:'summary',label:'Sichtbare Überschrift',type:'text'},
-      {k:'body',label:'Versteckter Inhalt',type:'textarea'}
+      {k:'summary',label:'Visible heading',type:'text'},
+      {k:'body',label:'Hidden content',type:'textarea'}
     ],
     preview:(d,_,blk)=>{
       const open=blk._state?.open??true;
@@ -352,20 +352,20 @@ ${opts.map(o=>`    <button type="button" onclick="checkQuiz('${qid}','${o.num}',
   },
 
   tabs:{
-    group:'inter',label:'Tabs / Reiter',tag:'<tabs>',
+    group:'inter',label:'Tabs',tag:'<tabs>',
     defaults:{
-      tab1:'Überblick',text1:'Hier findest du eine kompakte Zusammenfassung des Themas.',
-      tab2:'Details',text2:'In diesem Bereich lassen sich einzelne Punkte genauer beschreiben.',
-      tab3:'Nächste Schritte',text3:'Notiere hier wichtige Aufgaben oder weiterführende Links.'
+      tab1:'Overview',text1:'Here you will find a concise summary of the topic.',
+      tab2:'Details',text2:'In this section, individual points can be explained in more detail.',
+      tab3:'Next Steps',text3:'Note down important tasks or further links here.'
     },
     style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:16,radius:8},
     fields:[
-      {k:'tab1',label:'Reiter 1 Titel',type:'text'},
-      {k:'text1',label:'Reiter 1 Inhalt',type:'textarea'},
-      {k:'tab2',label:'Reiter 2 Titel',type:'text'},
-      {k:'text2',label:'Reiter 2 Inhalt',type:'textarea'},
-      {k:'tab3',label:'Reiter 3 Titel (optional)',type:'text'},
-      {k:'text3',label:'Reiter 3 Inhalt',type:'textarea'}
+      {k:'tab1',label:'Tab 1 title',type:'text'},
+      {k:'text1',label:'Tab 1 content',type:'textarea'},
+      {k:'tab2',label:'Tab 2 title',type:'text'},
+      {k:'text2',label:'Tab 2 content',type:'textarea'},
+      {k:'tab3',label:'Tab 3 title (optional)',type:'text'},
+      {k:'text3',label:'Tab 3 content',type:'textarea'}
     ],
     preview:(d,_,blk)=>{
       const active=blk._state?.tab??0;
@@ -404,11 +404,11 @@ ${list.map((x,i)=>`    <div class="tab-panel"${i===0?'':' hidden'}>${escHtml(x.c
   },
 
   poll:{
-    group:'inter',label:'Abstimmung / Umfrage',tag:'<poll>',
-    defaults:{question:'Welches Format passt für diesen Beitrag am besten?',opt1:'Kurzer Überblick',opt2:'Ausführliche Anleitung',opt3:'Checkliste zum Nachschlagen'},
+    group:'inter',label:'Poll / Survey',tag:'<poll>',
+    defaults:{question:'Which format works best for this post?',opt1:'Quick overview',opt2:'Detailed guide',opt3:'Reference checklist'},
     style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8},
     fields:[
-      {k:'question',label:'Umfrage-Frage',type:'text'},
+      {k:'question',label:'Poll question',type:'text'},
       {k:'opt1',label:'Option 1',type:'text'},
       {k:'opt2',label:'Option 2',type:'text'},
       {k:'opt3',label:'Option 3 (optional)',type:'text'}
@@ -419,7 +419,7 @@ ${list.map((x,i)=>`    <div class="tab-panel"${i===0?'':' hidden'}>${escHtml(x.c
       while(blk._state.votes.length<opts.length) blk._state.votes.push(0);
       const total=blk._state.votes.reduce((a,b)=>a+b,0);
       return `<div>
-        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7;font-weight:700;margin-bottom:4px">Umfrage (${total} Stimmen)</div>
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.7;font-weight:700;margin-bottom:4px">Poll (${total} votes)</div>
         <div class="editable-target" contenteditable="true" data-field="question" style="font-weight:700;font-size:1.1em;margin-bottom:10px">${escHtml(d.question)}</div>
         ${opts.map((o,i)=>{
           const v=blk._state.votes[i]||0;
@@ -460,75 +460,75 @@ ${opts.map((o,i)=>`    <div style="margin:8px 0;">
     }
   },
 
-  /* --- Basis-Bausteine --- */
+  /* --- Basic blocks --- */
   h1:{
-    group:'base',label:'Hauptüberschrift',tag:'<h1>',
-    defaults:{text:'Willkommen auf meiner Seite'},
+    group:'base',label:'Main Heading',tag:'<h1>',
+    defaults:{text:'Welcome to My Page'},
     style:{...DEFAULT_STYLE,fontSize:38,align:'center',padding:4,radius:0},
-    fields:[{k:'text',label:'Überschriftentext',type:'text'}],
+    fields:[{k:'text',label:'Heading text',type:'text'}],
     preview:d=>`<h1 class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit;color:inherit;text-align:inherit">${escHtml(d.text)}</h1>`,
     exportHtml:(d,st)=>`  <h1${st}>${escHtml(d.text)}</h1>`
   },
   h2:{
-    group:'base',label:'Unterüberschrift',tag:'<h2>',
-    defaults:{text:'Wichtige Punkte im Überblick'},
+    group:'base',label:'Subheading',tag:'<h2>',
+    defaults:{text:'Key Points at a Glance'},
     style:{...DEFAULT_STYLE,fontSize:24,padding:4,radius:0},
-    fields:[{k:'text',label:'Abschnittstitel',type:'text'}],
+    fields:[{k:'text',label:'Section title',type:'text'}],
     preview:d=>`<h2 class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit;color:inherit;text-align:inherit">${escHtml(d.text)}</h2>`,
     exportHtml:(d,st)=>`  <h2${st}>${escHtml(d.text)}</h2>`
   },
   p:{
-    group:'base',label:'Textabsatz',tag:'<p>',
-    defaults:{text:'Klicke direkt auf diesen Text, um ihn anzupassen, oder ändere rechts Schriftgröße, Breite und Farben.'},
+    group:'base',label:'Paragraph',tag:'<p>',
+    defaults:{text:'Click directly on this text to edit it, or adjust font size, width, and colors on the right.'},
     style:{...DEFAULT_STYLE,fontSize:17,padding:6,radius:0},
-    fields:[{k:'text',label:'Absatztext',type:'textarea'}],
+    fields:[{k:'text',label:'Paragraph text',type:'textarea'}],
     preview:d=>`<p class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit;color:inherit;text-align:inherit">${escHtml(d.text)}</p>`,
     exportHtml:(d,st)=>`  <p${st}>${escHtml(d.text)}</p>`
   },
   img:{
-    group:'base',label:'Bild',tag:'<img>',
-    defaults:{src:'https://picsum.photos/500/360',alt:'Beispielbild'},
+    group:'base',label:'Image',tag:'<img>',
+    defaults:{src:'https://picsum.photos/500/360',alt:'Sample image'},
     style:{...DEFAULT_STYLE,align:'center',padding:0,radius:12,width:45,inline:true},
     fields:[
-      {k:'src',label:'Bild-URL oder Dateiname',type:'text'},
-      {k:'alt',label:'Beschreibung (alt)',type:'text'}
+      {k:'src',label:'Image URL or file name',type:'text'},
+      {k:'alt',label:'Description (alt)',type:'text'}
     ],
     preview:(d,s)=>`<div style="text-align:${s.align}"><img src="${escAttr(d.src)}" alt="${escAttr(d.alt)}" style="width:100%;max-width:100%;height:auto;border-radius:${s.radius}px;display:block"></div>`,
     exportHtml:(d,st,s)=>`  <div${st}><img src="${escAttr(d.src)}" alt="${escAttr(d.alt)}" style="width:100%;max-width:100%;height:auto;border-radius:${s.radius}px;display:block;"></div>`
   },
   btn:{
     group:'base',label:'Button / Link',tag:'<a>',
-    defaults:{text:'Mehr erfahren',href:'https://example.com',newTab:'ja'},
+    defaults:{text:'Learn more',href:'https://example.com',newTab:'yes'},
     style:{...DEFAULT_STYLE,fontSize:16,color:'#ffffff',bg:'#241a4d',padding:12,radius:6},
     fields:[
-      {k:'text',label:'Button-Text',type:'text'},
-      {k:'href',label:'Link-Ziel (URL)',type:'text'},
-      {k:'newTab',label:'In neuem Tab öffnen?',type:'select',opts:['ja','nein']}
+      {k:'text',label:'Button text',type:'text'},
+      {k:'href',label:'Link target (URL)',type:'text'},
+      {k:'newTab',label:'Open in new tab?',type:'select',opts:['yes','no']}
     ],
     preview:(d,s)=>`<div style="text-align:${s.align}"><span class="editable-target" contenteditable="true" data-field="text" style="display:inline-block;background:${s.bg||'#241a4d'};color:${s.color||'#ffffff'};font-size:${s.fontSize}px;padding:${Math.max(4,s.padding*0.7)}px ${Math.max(10,s.padding*1.4)}px;border-radius:${s.radius}px;font-weight:700;text-decoration:none">${escHtml(d.text)}</span></div>`,
     exportHtml:(d,st,s)=>{
       const btnCss=`display:inline-block;background:${s.bg||'#241a4d'};color:${s.color||'#ffffff'};font-size:${s.fontSize}px;padding:${Math.max(4,Math.round(s.padding*0.7))}px ${Math.max(10,Math.round(s.padding*1.4))}px;border-radius:${s.radius}px;font-weight:700;text-decoration:none;`;
-      return `  <div${st}><a href="${escAttr(d.href)}"${d.newTab==='ja'?' target="_blank" rel="noopener"':''} style="${btnCss}">${escHtml(d.text)}</a></div>`;
+      return `  <div${st}><a href="${escAttr(d.href)}"${d.newTab==='yes'?' target="_blank" rel="noopener"':''} style="${btnCss}">${escHtml(d.text)}</a></div>`;
     }
   },
   card:{
-    group:'base',label:'Info-Box / Karte',tag:'<div>',
-    defaults:{title:'Kurz notiert',text:'Dieser Bereich eignet sich für Hinweise, Zusammenfassungen oder wichtige Merksätze.'},
+    group:'base',label:'Info Box / Card',tag:'<div>',
+    defaults:{title:'Quick Note',text:'This area works well for notes, summaries, or key takeaways.'},
     style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8},
     fields:[
-      {k:'title',label:'Box-Überschrift',type:'text'},
-      {k:'text',label:'Box-Text',type:'textarea'}
+      {k:'title',label:'Box heading',type:'text'},
+      {k:'text',label:'Box text',type:'textarea'}
     ],
     preview:(d,s)=>`<div><h3 class="editable-target" contenteditable="true" data-field="title" style="margin:0 0 6px;font-size:${Math.round(s.fontSize*1.25)}px">${escHtml(d.title)}</h3><p class="editable-target" contenteditable="true" data-field="text" style="margin:0;font-size:inherit">${escHtml(d.text)}</p></div>`,
     exportHtml:(d,st,s)=>`  <div${st}>\n    <h3 style="margin:0 0 6px;font-size:${Math.round(s.fontSize*1.25)}px;">${escHtml(d.title)}</h3>\n    <p style="margin:0;">${escHtml(d.text)}</p>\n  </div>`
   },
   list:{
-    group:'base',label:'Liste',tag:'<ul>',
-    defaults:{type:'ul',items:'Erster Punkt\nZweiter Punkt\nDritter Punkt'},
+    group:'base',label:'List',tag:'<ul>',
+    defaults:{type:'ul',items:'First item\nSecond item\nThird item'},
     style:{...DEFAULT_STYLE,fontSize:17,padding:6,radius:0},
     fields:[
-      {k:'type',label:'Listenart',type:'select',opts:['ul','ol']},
-      {k:'items',label:'Einträge (1 Zeile = 1 Punkt)',type:'textarea'}
+      {k:'type',label:'List type',type:'select',opts:['ul','ol']},
+      {k:'items',label:'Items (1 line = 1 item)',type:'textarea'}
     ],
     preview:d=>{
       const lis=d.items.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${escHtml(x)}</li>`).join('');
@@ -540,7 +540,7 @@ ${opts.map((o,i)=>`    <div style="margin:8px 0;">
     }
   },
   hr:{
-    group:'base',label:'Trennlinie',tag:'<hr>',
+    group:'base',label:'Divider',tag:'<hr>',
     defaults:{},
     style:{...DEFAULT_STYLE,color:'#d9d3ee',align:'center',padding:4,radius:0},
     fields:[],
@@ -549,7 +549,7 @@ ${opts.map((o,i)=>`    <div style="margin:8px 0;">
   }
 };
 
-/* ---------- Zustand & Rückgängig-Verlauf ---------- */
+/* ---------- State & Undo history ---------- */
 let blocks=[];
 let history=[];
 let uid=1;
@@ -598,7 +598,7 @@ function moveBlock(from,to,sideMode=null){
   if(to>from) to--;
   const target=Math.max(0,Math.min(blocks.length,to));
 
-  /* Wenn seitlich auf ein Element gezogen wurde: beide nebeneinander setzen (<= 100% Gesamtbreite) */
+  /* When dropped to the side of an element: place both side by side (<= 100% total width) */
   if(sideMode==='left'||sideMode==='right'){
     const neighbor=sideMode==='left'?blocks[target]:blocks[target-1];
     item.style.inline=true;
@@ -617,7 +617,7 @@ function moveBlock(from,to,sideMode=null){
   renderAll();
 }
 
-/* ---------- Palette links aufbauen ---------- */
+/* ---------- Build left palette ---------- */
 Object.entries(CATALOG).forEach(([type,spec])=>{
   const target=spec.group==='inter'?$('#paletteInter'):$('#paletteBase');
   const b=document.createElement('button');
@@ -634,7 +634,7 @@ Object.entries(CATALOG).forEach(([type,spec])=>{
   target.appendChild(b);
 });
 
-/* ---------- Live-Stage ---------- */
+/* ---------- Live Stage ---------- */
 const stage=$('#stage');
 
 function clearDropMarkers(){
@@ -664,7 +664,7 @@ stage.onclick=e=>{
   }
 };
 
-/* ---------- Zeilen-Layout berechnen (verhindert Versatz wie im Screenshot) ---------- */
+/* ---------- Compute row layout ---------- */
 function computeRows(list){
   const rows=[];
   let currentRow=[];
@@ -683,7 +683,7 @@ function computeRows(list){
       rows.push([{blk,idx,w}]);
     }else{
       const gap=currentRow.length?2:0;
-      /* Solange Elemente sich nicht berühren (Summe <= 100%), bleiben sie auf derselben Höhe */
+      /* As long as elements fit within 100% width, keep them on the same row */
       if(currentRow.length>0 && usedWidth+gap+w<=100){
         currentRow.push({blk,idx,w});
         usedWidth+=gap+w;
@@ -703,7 +703,7 @@ function applyItemBoxStyle(el,blk,inMultiRow){
   el.style.width=s.width+'%';
   el.style.alignSelf=inMultiRow?(s.vAlign==='top'?'flex-start':s.vAlign==='bottom'?'flex-end':'center'):'auto';
 
-  /* Horizontale Ausrichtung, wenn Element allein in einer Zeile steht */
+  /* Horizontal alignment when element is alone in a row */
   if(!inMultiRow && s.width<100){
     el.style.marginLeft=s.align==='center'||s.align==='right'?'auto':'0';
     el.style.marginRight=s.align==='center'?'auto':'0';
@@ -729,7 +729,7 @@ function getDropZone(e,el,blk){
   const rect=el.getBoundingClientRect();
   const x=e.clientX-rect.left;
   const y=e.clientY-rect.top;
-  /* Seitliche Zonen (links/rechts 22%), um zwei Elemente auf eine Höhe zu legen */
+  /* Side zones (left/right 22%) to place two elements side by side */
   if(x<rect.width*0.22) return 'left';
   if(x>rect.width*0.78) return 'right';
   return y<rect.height/2?'above':'below';
@@ -738,11 +738,11 @@ function getDropZone(e,el,blk){
 function renderStage(){
   stage.style.backgroundColor=$('#pageBg').value;
   stage.style.color=$('#pageFg').value;
-  $('#tabPreviewTitle').textContent=$('#pageTitle').value.trim()||'Meine Webseite';
+  $('#tabPreviewTitle').textContent=$('#pageTitle').value.trim()||'My Website';
 
   stage.innerHTML='';
   if(!blocks.length){
-    stage.innerHTML='<div class="empty-msg">Deine Seite ist noch leer.<br>Klicke links auf einen Baustein oder ziehe ihn direkt hier hinein.</div>';
+    stage.innerHTML='<div class="empty-msg">Your page is still empty.<br>Click a block on the left or drag it directly onto the stage.</div>';
     return;
   }
 
@@ -760,11 +760,11 @@ function renderStage(){
       const bar=document.createElement('div');
       bar.className='item-bar';
       bar.innerHTML=`
-        <span class="grip" draggable="true" title="Ziehen: oben/unten = neue Zeile, links/rechts = nebeneinander">⋮⋮ ${escHtml(spec.tag)}</span>
-        <button type="button" title="Nach oben / links" data-act="up">↑</button>
-        <button type="button" title="Nach unten / rechts" data-act="down">↓</button>
-        <button type="button" title="Duplizieren" data-act="dup">⧉</button>
-        <button type="button" class="del" title="Löschen" data-act="del">✕</button>
+        <span class="grip" draggable="true" title="Drag: top/bottom = new row, left/right = side by side">⋮⋮ ${escHtml(spec.tag)}</span>
+        <button type="button" title="Move up / left" data-act="up">↑</button>
+        <button type="button" title="Move down / right" data-act="down">↓</button>
+        <button type="button" title="Duplicate" data-act="dup">⧉</button>
+        <button type="button" class="del" title="Delete" data-act="del">✕</button>
       `;
 
       const grip=bar.querySelector('.grip');
@@ -868,7 +868,7 @@ function renderStage(){
       stage.appendChild(el);
     });
 
-    /* Unsichtbarer Zeilenumbruch nach jeder berechneten Zeile, damit nichts versehentlich hochrutscht */
+    /* Invisible line break after each computed row */
     const br=document.createElement('div');
     br.style.flexBasis='100%';
     br.style.height='0';
@@ -876,12 +876,12 @@ function renderStage(){
   });
 }
 
-/* ---------- Eigenschaften-Inspektor ---------- */
+/* ---------- Properties Inspector ---------- */
 function renderInspector(){
   const box=$('#inspContent');
   const blk=getSelected();
   if(!blk){
-    box.innerHTML=`<h3>Eigenschaften</h3><p class="hint" style="margin:0">Klicke ein Element in der Live-Vorschau an, um Größe, Platzierung (nebeneinander / eigene Zeile), Farben und Inhalte zu bearbeiten.</p>`;
+    box.innerHTML=`<h3>Properties</h3><p class="hint" style="margin:0">Click an element in the live preview to edit size, placement (side by side / own row), colors, and content.</p>`;
     return;
   }
   const spec=CATALOG[blk.type];
@@ -889,7 +889,7 @@ function renderInspector(){
 
   let fieldsHtml='';
   if(spec.fields.length){
-    fieldsHtml='<div class="insp-sec"><div class="insp-sec-title">Inhalt &amp; Logik</div>';
+    fieldsHtml='<div class="insp-sec"><div class="insp-sec-title">Content &amp; Logic</div>';
     spec.fields.forEach(f=>{
       if(f.type==='textarea'){
         fieldsHtml+=`<div class="field"><label>${escHtml(f.label)}</label><textarea rows="2" data-bind="${f.k}">${escHtml(blk.data[f.k]||'')}</textarea></div>`;
@@ -912,26 +912,26 @@ function renderInspector(){
     <h3>${escHtml(spec.label)} <code>${escHtml(spec.tag)}</code></h3>
 
     <div class="insp-sec">
-      <div class="insp-sec-title">Anordnung &amp; Breite</div>
+      <div class="insp-sec-title">Layout &amp; Width</div>
       <div class="field">
-        <label>Zeilen-Modus</label>
+        <label>Row mode</label>
         <div class="seg-btns two">
-          <button type="button" data-inline="0" class="${!s.inline?'on':''}">Eigene Zeile</button>
-          <button type="button" data-inline="1" class="${s.inline?'on':''}">Nebeneinander</button>
+          <button type="button" data-inline="0" class="${!s.inline?'on':''}">Own row</button>
+          <button type="button" data-inline="1" class="${s.inline?'on':''}">Side by side</button>
         </div>
-        ${s.inline?'<div class="badge-info">Liegt auf einer Höhe mit Nachbarn, solange die Gesamtbreite unter 100 % bleibt.</div>':''}
+        ${s.inline?'<div class="badge-info">Stays aligned with neighbors as long as total width is under 100%.</div>':''}
       </div>
       <div class="field">
-        <label>Element-Breite <b id="valW">${s.width}%</b></label>
+        <label>Element width <b id="valW">${s.width}%</b></label>
         <input type="range" id="stW" min="20" max="100" step="2" value="${s.width}">
       </div>
       ${s.inline?`
       <div class="field">
-        <label>Höhen-Ausrichtung in der Zeile</label>
+        <label>Vertical alignment in row</label>
         <div class="seg-btns">
-          <button type="button" data-val="top" class="${s.vAlign==='top'?'on':''}">Oben</button>
-          <button type="button" data-val="center" class="${s.vAlign==='center'?'on':''}">Mittig</button>
-          <button type="button" data-val="bottom" class="${s.vAlign==='bottom'?'on':''}">Unten</button>
+          <button type="button" data-val="top" class="${s.vAlign==='top'?'on':''}">Top</button>
+          <button type="button" data-val="center" class="${s.vAlign==='center'?'on':''}">Middle</button>
+          <button type="button" data-val="bottom" class="${s.vAlign==='bottom'?'on':''}">Bottom</button>
         </div>
       </div>`:''}
     </div>
@@ -939,10 +939,10 @@ function renderInspector(){
     ${fieldsHtml}
 
     <div class="insp-sec">
-      <div class="insp-sec-title">Farben</div>
+      <div class="insp-sec-title">Colors</div>
       <div class="color-grid">
         <div class="color-box">
-          <div>${blk.type==='hr'?'Linienfarbe':'Textfarbe'}</div>
+          <div>${blk.type==='hr'?'Line color':'Text color'}</div>
           <div class="color-row">
             <input type="color" id="stColor" value="${s.color||'#241a4d'}">
             <button type="button" id="rstColor">Auto</button>
@@ -950,44 +950,44 @@ function renderInspector(){
         </div>
         ${showBgControl?`
         <div class="color-box">
-          <div>Hintergrund</div>
+          <div>Background</div>
           <div class="color-row">
             <input type="color" id="stBg" value="${s.bg||'#f4f2fb'}">
-            <button type="button" id="rstBg">Leer</button>
+            <button type="button" id="rstBg">Clear</button>
           </div>
         </div>`:''}
       </div>
     </div>
 
     <div class="insp-sec">
-      <div class="insp-sec-title">Schrift &amp; Abstände</div>
+      <div class="insp-sec-title">Typography &amp; Spacing</div>
       ${showTextControls?`
       <div class="field">
-        <label>Schriftgröße <b id="valFs">${s.fontSize} px</b></label>
+        <label>Font size <b id="valFs">${s.fontSize} px</b></label>
         <input type="range" id="stFs" min="12" max="64" value="${s.fontSize}">
       </div>`:''}
       ${blk.type!=='img'&&blk.type!=='hr'?`
       <div class="field">
-        <label>Innenabstand <b id="valPad">${s.padding} px</b></label>
+        <label>Padding <b id="valPad">${s.padding} px</b></label>
         <input type="range" id="stPad" min="0" max="48" value="${s.padding}">
       </div>`:''}
       <div class="field">
-        <label>Ecken-Rundung <b id="valRad">${s.radius} px</b></label>
+        <label>Border radius <b id="valRad">${s.radius} px</b></label>
         <input type="range" id="stRad" min="0" max="32" value="${s.radius}">
       </div>
     </div>
 
     <div class="insp-sec">
-      <div class="insp-sec-title">Text-Ausrichtung</div>
+      <div class="insp-sec-title">Text Alignment</div>
       <div class="seg-btns">
-        <button type="button" data-al="left" class="${s.align==='left'?'on':''}">Links</button>
-        <button type="button" data-al="center" class="${s.align==='center'?'on':''}">Mitte</button>
-        <button type="button" data-al="right" class="${s.align==='right'?'on':''}">Rechts</button>
+        <button type="button" data-al="left" class="${s.align==='left'?'on':''}">Left</button>
+        <button type="button" data-al="center" class="${s.align==='center'?'on':''}">Center</button>
+        <button type="button" data-al="right" class="${s.align==='right'?'on':''}">Right</button>
       </div>
     </div>
   `;
 
-  /* Zeilenmodus (Eigene Zeile vs. Nebeneinander) */
+  /* Row mode (Own row vs. Side by side) */
   box.querySelectorAll('[data-inline]').forEach(b=>b.onclick=()=>{
     saveHistory();
     const on=b.dataset.inline==='1';
@@ -997,13 +997,13 @@ function renderInspector(){
     renderAll();
   });
 
-  /* Vertikale Ausrichtung */
+  /* Vertical alignment */
   box.querySelectorAll('[data-val]').forEach(b=>b.onclick=()=>{
     blk.style.vAlign=b.dataset.val;
     renderAll();
   });
 
-  /* Inhaltsfelder */
+  /* Content fields */
   box.querySelectorAll('[data-bind]').forEach(inp=>{
     inp.oninput=()=>{
       blk.data[inp.dataset.bind]=inp.value;
@@ -1013,7 +1013,7 @@ function renderInspector(){
     };
   });
 
-  /* Farben */
+  /* Colors */
   $('#stColor').oninput=e=>{ blk.style.color=e.target.value; renderStage(); };
   $('#rstColor').onclick=()=>{ blk.style.color=''; renderStage(); };
   if($('#stBg')){
@@ -1021,7 +1021,7 @@ function renderInspector(){
     $('#rstBg').onclick=()=>{ blk.style.bg=''; renderStage(); };
   }
 
-  /* Schieberegler */
+  /* Sliders */
   if($('#stFs')) $('#stFs').oninput=e=>{
     blk.style.fontSize=+e.target.value;
     $('#valFs').textContent=blk.style.fontSize+' px';
@@ -1043,7 +1043,7 @@ function renderInspector(){
     renderStage();
   };
 
-  /* Text-Ausrichtung */
+  /* Text alignment */
   box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{
     blk.style.align=b.dataset.al;
     renderAll();
@@ -1067,7 +1067,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-/* ---------- HTML- & JS-Export generieren (mit sauberem Zeilen-Flexbox) ---------- */
+/* ---------- Generate HTML & JS export ---------- */
 function inlineStyleAttr(blk,inMultiRow){
   const s=blk.style;
   const parts=[`font-size:${s.fontSize}px`,`box-sizing:border-box`];
@@ -1091,7 +1091,7 @@ function inlineStyleAttr(blk,inMultiRow){
 }
 
 function buildHtml(){
-  const title=$('#pageTitle').value.trim()||'Meine Webseite';
+  const title=$('#pageTitle').value.trim()||'My Website';
   const bg=$('#pageBg').value;
   const fg=$('#pageFg').value;
   const maxW=$('#pageWidth').value;
@@ -1156,7 +1156,7 @@ function buildHtml(){
   <\/script>`:'';
 
   return `<!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1178,21 +1178,21 @@ function buildHtml(){
   </style>
 </head>
 <body>
-${bodyLines||'  <!-- Leere Seite -->'}${scriptBlock}
+${bodyLines||'  <!-- Empty page -->'}${scriptBlock}
 </body>
 </html>`;
 }
 
-/* ---------- Tabs & Datei-Download ---------- */
+/* ---------- Tabs & File Download ---------- */
 function switchView(v){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
   $('#v-live').hidden=v!=='live';
   $('#v-code').hidden=v!=='code';
   if(v==='live'){
-    $('#viewTitle').textContent='Live-Arbeitsbereich';
+    $('#viewTitle').textContent='Live Workspace';
     renderAll();
   }else{
-    $('#viewTitle').textContent='Generierter HTML-Code';
+    $('#viewTitle').textContent='Generated HTML Code';
     $('#codeOut').textContent=buildHtml();
   }
   flashLamp();
@@ -1205,7 +1205,7 @@ function downloadHtml(){
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url;
-  a.download=($('#pageTitle').value.trim().toLowerCase().replace(/[^a-z0-9äöüß-]+/g,'-')||'meine-seite')+'.html';
+  a.download=($('#pageTitle').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-')||'my-page')+'.html';
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -1219,10 +1219,10 @@ $('#dlCode').onclick=downloadHtml;
 $('#copyCode').onclick=async()=>{
   try{
     await navigator.clipboard.writeText(buildHtml());
-    $('#codeMsg').textContent='✓ Code kopiert!';
+    $('#codeMsg').textContent='✓ Code copied!';
     setTimeout(()=>$('#codeMsg').textContent='',2500);
   }catch(e){
-    $('#codeMsg').textContent='Bitte manuell markieren und kopieren.';
+    $('#codeMsg').textContent='Please select and copy manually.';
   }
 };
 
@@ -1235,19 +1235,19 @@ $('#clearAll').onclick=()=>{
 
 function loadSample(){
   blocks=[
-    {id:uid++,type:'h1',data:{text:'Mein Projekt-Überblick'},style:{...DEFAULT_STYLE,fontSize:38,align:'center',padding:4,radius:0,width:100,inline:false}},
+    {id:uid++,type:'h1',data:{text:'My Project Overview'},style:{...DEFAULT_STYLE,fontSize:38,align:'center',padding:4,radius:0,width:100,inline:false}},
     {id:uid++,type:'hr',data:{},style:{...DEFAULT_STYLE,color:'#d9d3ee',align:'center',padding:4,radius:0,width:100,inline:false}},
-    {id:uid++,type:'p',data:{text:'Dieser Bereich zeigt eine kurze Einführung zusammen mit einem Bild nebeneinander. Sobald beide Elemente zusammen mehr als 100 % Breite einnehmen, rutschen sie automatisch untereinander.'},style:{...DEFAULT_STYLE,fontSize:17,padding:8,radius:0,width:56,inline:true,vAlign:'center'}},
-    {id:uid++,type:'img',data:{src:'https://picsum.photos/480/320',alt:'Beispielbild für den Projekt-Überblick'},style:{...DEFAULT_STYLE,align:'center',padding:0,radius:12,width:40,inline:true,vAlign:'center'}},
+    {id:uid++,type:'p',data:{text:'This section shows a short introduction alongside an image. As soon as both elements together take up more than 100% width, they automatically wrap onto separate rows.'},style:{...DEFAULT_STYLE,fontSize:17,padding:8,radius:0,width:56,inline:true,vAlign:'center'}},
+    {id:uid++,type:'img',data:{src:'https://picsum.photos/480/320',alt:'Sample image for the project overview'},style:{...DEFAULT_STYLE,align:'center',padding:0,radius:12,width:40,inline:true,vAlign:'center'}},
     {id:uid++,type:'quiz',data:{
-      question:'Welches Element erzeugt in HTML eine Hauptüberschrift?',
+      question:'Which element creates a main heading in HTML?',
       opt1:'<h1>',
       opt2:'<p>',
       opt3:'<ul>',
       opt4:'',
       correct:'1',
-      okMsg:'Richtig! Mit <h1> wird die wichtigste Überschrift gekennzeichnet.',
-      errMsg:'Nicht ganz – versuche es noch einmal.'
+      okMsg:'Correct! <h1> marks the most important heading.',
+      errMsg:'Not quite – try again.'
     },style:{...DEFAULT_STYLE,color:'#241a4d',bg:'#f4f2fb',padding:18,radius:8,width:100,inline:false}}
   ];
   selectedId=blocks[2].id;
